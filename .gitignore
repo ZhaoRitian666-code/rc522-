@@ -1,0 +1,54 @@
+# 依赖文件夹（体积巨大，千万别传）
+node_modules/
+vendor/
+__pycache__/
+*.pyc
+
+# 环境变量（里面有密码，传了就泄露）
+.env
+.env.local
+*.pem
+
+# 编辑器配置（每个人的习惯不同）
+.vscode/
+.idea/
+*.iml
+.DS_Store
+
+# 日志和临时文件
+*.log
+dist/
+build/
+
+# 编译产生的中间文件（巨量垃圾，必须屏蔽！）
+*.o
+*.d
+*.crf
+*.htm
+*.dep
+*.axf
+*.elf
+*.map
+*.lst
+*.lnp
+*.scr
+*.sct
+
+# Keil 生成的临时文件夹
+Listings/
+Objects/
+*.bak
+
+# CubeMX 生成的备份（如有需要可保留，但建议屏蔽）
+*.zip
+*.7z
+*.rar
+
+# 编辑器和个人配置
+*.uvguix.*
+*.uvoptx  # 如果多人协作，建议屏蔽，因为包含个人调试设置
+*.scvd
+
+# 其他系统垃圾
+.DS_Store
+Thumbs.db
