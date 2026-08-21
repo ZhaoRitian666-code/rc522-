@@ -79,6 +79,78 @@ int fputc(int ch, FILE *f)
   HAL_UART_Transmit(&huart1, (uint8_t *)&ch, 1, 0xFFFF);
   return ch;
 }
+/* ================== Stage 2: USART3 与 ESP32 通信 ================== */
+/* 帧协议：AA 55 LEN TYPE DATA[0..LEN-1] CHECKSUM
+ * TYPE: 0x01=刷卡事件(STM32->ESP32) 0x02=远程开门(ESP32->STM32) 0x81=ACK(ESP32->STM32)
+ * CHECKSUM = LEN ^ TYPE ^ DATA[0] ^ ... ^ DATA[LEN-1]
+ */
+#define TYPE_SWIPE        0x01
+#define TYPE_REMOTE_OPEN  0x02
+
+uint8_t rx3_byte;                          /* USART3 单字节接收缓冲 */
+volatile uint8_t remote_open_flag = 0;     /* 收到远程开门指令标志（中断里置1） */
+
+/* USART3 接收帧解析状态机 */
+static uint8_t rcv_state = 0;   /* 0=等AA 1=等55 2=收LEN 3=收TYPE 4=收DATA 5=收CHK */
+static uint8_t rcv_len, rcv_idx, rcv_type;
+static uint8_t rcv_chk;
+static uint8_t rcv_data[16];
+
+/* 逐字节解析 USART3 收到的数据 */
+static void UART3_ParseByte(uint8_t b)
+{
+    switch (rcv_state) {
+    case 0:                       /* 等帧头 AA */
+        if (b == 0xAA) rcv_state = 1;
+        break;
+    case 1:                       /* 等帧头 55 */
+        if (b == 0x55) { rcv_state = 2; rcv_chk = 0; }
+        else if (b == 0xAA) rcv_state = 1;   /* 连续出现 AA */
+        else rcv_state = 0;
+        break;
+    case 2:                       /* LEN */
+        rcv_len = b; rcv_chk = b; rcv_idx = 0; rcv_state = 3;
+        break;
+    case 3:                       /* TYPE */
+        rcv_type = b; rcv_chk ^= b;
+        rcv_state = (rcv_len == 0) ? 5 : 4;
+        break;
+    case 4:                       /* DATA */
+        rcv_chk ^= b;
+        if (rcv_idx < sizeof(rcv_data)) rcv_data[rcv_idx] = b;
+        rcv_idx++;
+        if (rcv_idx >= rcv_len) rcv_state = 5;
+        break;
+    case 5:                       /* CHECKSUM：校验通过则处理 */
+        if (b == rcv_chk) {
+            if (rcv_type == TYPE_REMOTE_OPEN) remote_open_flag = 1;
+        }
+        rcv_state = 0;
+        break;
+    default:
+        rcv_state = 0;
+    }
+}
+
+/* 通过 USART3 发送一帧 */
+static void UART3_SendFrame(uint8_t type, uint8_t *data, uint8_t len)
+{
+    uint8_t frame[2 + 2 + 16 + 1];   /* 头2 + LEN + TYPE + 数据(≤16) + 校验 */
+    uint8_t chk, i;
+    if (len > 16) len = 16;
+    frame[0] = 0xAA;
+    frame[1] = 0x55;
+    frame[2] = len;
+    frame[3] = type;
+    chk = (uint8_t)(len ^ type);
+    for (i = 0; i < len; i++) {
+        frame[4 + i] = data[i];
+        chk ^= data[i];
+    }
+    frame[4 + len] = chk;
+    HAL_UART_Transmit(&huart3, frame, 4 + len + 1, 100);
+}
+/* ============================================================= */
 /* USER CODE END 0 */
 
 /**
@@ -121,6 +193,8 @@ int main(void)
   OLED_ShowString(2, 1, "Please Scan Card");      // 第2行固定提示
   OLED_ShowString(3, 1, "UID: --------");         // 第3行 UID 占位符
   OLED_ShowString(4, 1, "Status: wait");          // 第4行等待状态
+
+  HAL_UART_Receive_IT(&huart3, &rx3_byte, 1);     // 启动 USART3 接收（远程开门指令）
   /* USER CODE END 2 */
 
   /* Infinite loop */
@@ -136,6 +210,19 @@ printf("RC522 Version: 0x%02X\r\n", version);
   while (1)
 {
     uint8_t card_id[4];
+
+    /* 处理 ESP32 远程开门指令（USART3 中断解析置位标志） */
+    if (remote_open_flag) {
+        remote_open_flag = 0;
+        printf("Remote open command.\r\n");
+        OLED_ShowString(4, 9, "open");
+        OpenDoor();
+        OLED_ShowString(4, 9, "wait");
+        /* 继电器已干扰 RC522：开门后立即复位，避免下次寻卡卡死 */
+        PCD_Reset();
+        HAL_Delay(50);
+        PCD_Halt();
+    }
 
     uint8_t req_status = PCD_Request(PICC_REQIDL, RxBuffer);
     printf("Req: %d\r\n", req_status);   // 打印返回值
@@ -155,6 +242,11 @@ printf("RC522 Version: 0x%02X\r\n", version);
             OLED_ShowString(4, 9, "open");
             OpenDoor();
             OLED_ShowString(4, 9, "wait");
+
+            // Stage 2: 上报刷卡事件给 ESP32（UID 4字节 + 开门结果 1=成功）
+            uint8_t evt[5] = { card_id[0], card_id[1], card_id[2], card_id[3], 1 };
+            UART3_SendFrame(TYPE_SWIPE, evt, 5);
+
             // 继电器动作大概率已把 RC522 干扰死：开门后立即重新初始化芯片，
             // 这样下一次寻卡不会经历 5 秒卡死（相比等 PCD_ERR 才恢复，这里提前复位）
             PCD_Reset();
@@ -246,6 +338,10 @@ void HAL_UART_RxCpltCallback(UART_HandleTypeDef *huart)
 					HAL_UART_Transmit(&huart1,URxbuf,sizeof(URxbuf),100);
 		      HAL_UART_Receive_IT(&huart1,aRxBu,1);
 			}
+    else if(huart->Instance == USART3) {
+        UART3_ParseByte(rx3_byte);                  /* 解析远程开门帧 */
+        HAL_UART_Receive_IT(&huart3, &rx3_byte, 1); /* 继续接收 */
+    }
 }
 
 
