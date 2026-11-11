@@ -1,0 +1,24 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Microsoft YaHei"
+skinparam dpi 200
+skinparam shadowing false
+skinparam activity {
+  BackgroundColor #FFFFFF
+  BorderColor #333333
+  DiamondBackgroundColor #DCE6F1
+  DiamondBorderColor #333333
+  FontSize 18
+  ArrowColor #333333
+}
+start
+:counts = 五类计数清零;
+:依次执行三组规则\n① 试剂：库存 / 临期 / 过期\n② 开门：可疑卡 / 连续 3 次被拒\n③ 环境：每台设备最新温湿度;
+:每组规则创建前\n按「类型 + 对象」做 24h 去重;
+if (counts.total > 0?) then (是)
+  :db.session.commit();
+else (否)
+endif
+:return counts;
+stop
+@enduml

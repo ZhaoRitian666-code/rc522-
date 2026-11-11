@@ -1,0 +1,213 @@
+{% extends "base.html" %}
+
+{% set is_staff = current_user.role in (Role.ADMIN, Role.TEACHER) %}
+{% set exp = reagent.expiry_state() %}
+
+{% block title %}{{ reagent.name }} · 试剂详情{% endblock %}
+
+{% block content %}
+
+<nav aria-label="breadcrumb">
+  <ol class="breadcrumb small">
+    <li class="breadcrumb-item"><a href="{{ url_for('reagents.index') }}">试剂台账</a></li>
+    <li class="breadcrumb-item active">{{ reagent.name }}</li>
+  </ol>
+</nav>
+
+<!-- 标题 -->
+<div class="card border-0 shadow-sm mb-3">
+  <div class="card-body p-4">
+    <div class="row align-items-center g-3">
+
+      <div class="col-auto">
+        <div class="avatar"><i class="bi bi-eyedropper"></i></div>
+      </div>
+
+      <div class="col">
+        <h4 class="mb-1">
+          {{ reagent.name }}
+          <span class="badge bg-{{ {'normal':'secondary','flammable':'warning','corrosive':'info','toxic':'danger','explosive':'danger','controlled':'dark'}.get(reagent.hazard_level, 'secondary') }}-subtle text-{{ {'normal':'secondary','flammable':'warning','corrosive':'info','toxic':'danger','explosive':'danger','controlled':'dark'}.get(reagent.hazard_level, 'secondary') }}-emphasis align-middle fs-6">
+            {{ reagent.hazard_label }}
+          </span>
+          <span class="badge bg-{{ {'normal':'success','locked':'warning','disabled':'secondary'}.get(reagent.status, 'secondary') }}-subtle text-{{ {'normal':'success','locked':'warning','disabled':'secondary'}.get(reagent.status, 'secondary') }}-emphasis align-middle fs-6">
+            {{ reagent.status_label }}
+          </span>
+        </h4>
+        <div class="text-muted small">
+          {% if reagent.cas_no %}<span class="me-3"><i class="bi bi-hash me-1"></i>CAS {{ reagent.cas_no }}</span>{% endif %}
+          {% if reagent.spec %}<span class="me-3"><i class="bi bi-box me-1"></i>{{ reagent.spec }}</span>{% endif %}
+          <span class="me-3"><i class="bi bi-geo-alt me-1"></i>{{ reagent.location_label }}</span>
+          <span><i class="bi bi-calendar-date me-1"></i>{{ reagent.created_at.strftime('%Y-%m-%d') if reagent.created_at else '—' }} 建档</span>
+        </div>
+      </div>
+
+      {% if is_staff %}
+      <div class="col-auto d-flex flex-wrap gap-2">
+        <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('reagents.edit', reagent_id=reagent.id) }}">
+          <i class="bi bi-pencil-square me-1"></i>编辑
+        </a>
+        {% if reagent.status == ReagentStatus.DISABLED %}
+        <form method="post" action="{{ url_for('reagents.change_status', reagent_id=reagent.id) }}">
+          <input type="hidden" name="status" value="{{ ReagentStatus.NORMAL }}">
+          <button class="btn btn-outline-success btn-sm" type="submit">
+            <i class="bi bi-check-circle me-1"></i>启用
+          </button>
+        </form>
+        {% else %}
+        <form method="post" action="{{ url_for('reagents.change_status', reagent_id=reagent.id) }}"
+              onsubmit="return confirm('停用后该试剂不可出库，确定继续？');">
+          <input type="hidden" name="status" value="{{ ReagentStatus.DISABLED }}">
+          <button class="btn btn-outline-danger btn-sm" type="submit">
+            <i class="bi bi-slash-circle me-1"></i>停用
+          </button>
+        </form>
+        {% endif %}
+      </div>
+      {% endif %}
+
+    </div>
+  </div>
+</div>
+
+<div class="row g-3">
+
+  <!-- 基本信息 -->
+  <div class="col-lg-7">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-header bg-white py-3">
+        <span class="fw-semibold"><i class="bi bi-info-circle text-success me-1"></i>基本信息</span>
+      </div>
+      <div class="card-body">
+        <div class="row g-3">
+          <div class="col-6 col-md-4">
+            <div class="text-muted small">当前库存</div>
+            <div class="fs-4 fw-semibold {{ 'text-danger' if reagent.is_low_stock else '' }}">
+              {{ '%g' | format(reagent.quantity) }}
+              <span class="fs-6 text-muted">{{ reagent.unit }}</span>
+            </div>
+            {% if reagent.is_low_stock %}
+            <span class="badge bg-danger-subtle text-danger-emphasis">低于阈值 {{ '%g' | format(reagent.low_threshold) }}</span>
+            {% endif %}
+          </div>
+
+          <div class="col-6 col-md-4">
+            <div class="text-muted small">有效期</div>
+            <div class="fw-semibold">{{ reagent.expiry_date.strftime('%Y-%m-%d') if reagent.expiry_date else '无期限' }}</div>
+            {% if exp == 'expired' %}
+            <span class="badge bg-danger-subtle text-danger-emphasis">已过期 {{ -reagent.days_to_expiry }} 天</span>
+            {% elif exp == 'expiring' %}
+            <span class="badge bg-warning-subtle text-warning-emphasis">剩 {{ reagent.days_to_expiry }} 天</span>
+            {% elif exp == 'normal' %}
+            <span class="text-muted small">剩 {{ reagent.days_to_expiry }} 天</span>
+            {% endif %}
+          </div>
+
+          <div class="col-6 col-md-4">
+            <div class="text-muted small">库存状态</div>
+            <div class="fw-semibold {{ 'text-danger' if reagent.is_low_stock else 'text-success' }}">
+              {{ '库存不足' if reagent.is_low_stock else '库存充足' }}
+            </div>
+          </div>
+
+          <div class="col-12"><hr class="my-1"></div>
+
+          <div class="col-6 col-md-4">
+            <div class="text-muted small">CAS 号</div>
+            <div class="font-monospace">{{ reagent.cas_no or '—' }}</div>
+          </div>
+          <div class="col-6 col-md-4">
+            <div class="text-muted small">规格</div>
+            <div>{{ reagent.spec or '—' }}</div>
+          </div>
+          <div class="col-6 col-md-4">
+            <div class="text-muted small">单位</div>
+            <div>{{ reagent.unit or '—' }}</div>
+          </div>
+          <div class="col-6 col-md-4">
+            <div class="text-muted small">存放柜门</div>
+            <div>{{ reagent.location_door.display_name if reagent.location_door else '未指定' }}</div>
+          </div>
+          <div class="col-6 col-md-4">
+            <div class="text-muted small">存放位置</div>
+            <div>{{ reagent.position or '—' }}</div>
+          </div>
+          <div class="col-6 col-md-4">
+            <div class="text-muted small">低库存阈值</div>
+            <div>{{ '%g' | format(reagent.low_threshold) if reagent.low_threshold is not none else '—' }}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 库存操作 -->
+  <div class="col-lg-5">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-header bg-white py-3">
+        <span class="fw-semibold"><i class="bi bi-sliders text-success me-1"></i>库存操作</span>
+      </div>
+      <div class="card-body">
+
+        {% if is_staff %}
+          {% if reagent.is_unavailable %}
+          <div class="alert alert-warning py-2 small">
+            <i class="bi bi-exclamation-circle me-1"></i>
+            该试剂已过期锁定或停用，<strong>不可出库</strong>，但仍可入库或编辑状态。
+          </div>
+          {% endif %}
+
+          <form method="post" action="{{ url_for('records.adjust_stock', reagent_id=reagent.id) }}"
+                class="row g-2">
+            <div class="col-5">
+              <label class="form-label small text-muted mb-1">操作类型</label>
+              <select class="form-select" name="op_type">
+                <option value="{{ OpType.IN }}">入库（+）</option>
+                <option value="{{ OpType.OUT }}">出库（−）</option>
+              </select>
+            </div>
+            <div class="col-4">
+              <label class="form-label small text-muted mb-1">数量</label>
+              <input class="form-control" name="quantity" type="number" step="0.01" min="0.01"
+                     required placeholder="0.00">
+            </div>
+            <div class="col-3 d-flex align-items-end">
+              <button class="btn btn-success w-100" type="submit">提交</button>
+            </div>
+            <div class="col-12">
+              <div class="form-text">
+                每次出入库都会生成一条四方绑定（人—柜—试剂—时间）的存取记录，可在子系统③查询。
+              </div>
+            </div>
+          </form>
+        {% else %}
+          <p class="text-muted small mb-0">
+            <i class="bi bi-info-circle me-1"></i>只有教师或管理员可以调整库存。
+          </p>
+        {% endif %}
+
+      </div>
+    </div>
+  </div>
+
+  <!-- 存取记录入口（数据由子系统③提供） -->
+  <div class="col-12">
+    <div class="card border-0 shadow-sm">
+      <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+        <span class="fw-semibold"><i class="bi bi-clock-history text-success me-1"></i>该试剂存取记录</span>
+        <span class="small text-muted">子系统③</span>
+      </div>
+      <div class="card-body d-flex justify-content-between align-items-center">
+        <span class="text-muted small">
+          该试剂的全部出入库流水由「存取记录」子系统统一维护，含操作人、数量、结果与拒绝原因。
+        </span>
+        <a class="btn btn-outline-success btn-sm text-nowrap"
+           href="{{ url_for('records.index', reagent_id=reagent.id) }}">
+          <i class="bi bi-search me-1"></i>查看该试剂流水
+        </a>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+{% endblock %}

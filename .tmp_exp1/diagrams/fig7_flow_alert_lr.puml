@@ -1,0 +1,38 @@
+@startuml
+skinparam activityDirection horizontal
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Microsoft YaHei"
+skinparam dpi 200
+skinparam shadowing false
+skinparam activity {
+  BackgroundColor #FFFFFF
+  BorderColor #333333
+  DiamondBackgroundColor #DCE6F1
+  DiamondBorderColor #333333
+  FontSize 18
+  ArrowColor #333333
+}
+start
+:counts = 五类计数清零;
+:遍历 Reagent 全表;
+while (还有试剂?) is (是)
+  :判断库存 / 临期 / 过期;
+  if (命中规则?) then (否)
+    :跳过;
+  else (是)
+    if (24h 内同类型同对象已有?) then (是)
+      :跳过;
+    else (否)
+      :_create(alert)\ncounts[type] += 1;
+    endif
+  endif
+endwhile
+:扫描近 24h 拒绝记录\n可疑卡 → danger\n同人同门 ≥ 3 次 → warning;
+:扫描每台设备最新环境记录\n温度 / 湿度越界 → danger;
+if (counts.total > 0?) then (是)
+  :db.session.commit();
+else (否)
+endif
+:return counts;
+stop
+@enduml

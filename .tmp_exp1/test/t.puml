@@ -1,0 +1,10 @@
+@startuml
+skinparam defaultFontName "Microsoft YaHei"
+skinparam backgroundColor white
+class "用户 User" as User {
+  - userId : Long
+  + login()
+}
+class 试剂 as R
+User "1" -- "*" R : 操作
+@enduml

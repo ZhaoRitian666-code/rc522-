@@ -1,0 +1,96 @@
+==================== TABLE 3
+trPr: <w:trPr xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:wpc="http://schemas.microsoft.com/office/word/2010/wordprocessingCanvas" xmlns:cx="http://schemas.microsoft.com/office/drawing/2014/chartex" xmlns:cx1="http://schemas.microsoft.com/office/drawing/2015/9/8/chartex" xmlns:cx2="http://schemas.microsoft.com/office/drawing/2015/10/21/chartex" xmlns:cx3="http://schemas.microsoft.com/office/drawing/2016/5/9/chartex" xmlns:cx4="http://schemas.microsoft.com/office/drawing/2016/5/10/chartex" xmlns:cx5="http://schemas.microsoft.com/office/drawing/2016/5/11/chartex" xmlns:cx6="http://schemas.microsoft.com/office/drawing/2016/5/12/chartex" xmlns:cx7="http://schemas.microsoft.com/office/drawing/2016/5/13/chartex" xmlns:cx8="http://schemas.microsoft.com/office/drawing/2016/5/14/chartex" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:aink="http://schemas.microsoft.com/office/drawing/2016/ink" xmlns:am3d="http://schemas.microsoft.com/office/drawing/2017/model3d" xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:m="http://schemas.openxmlformats.org/officeDocument/2006/math" xmlns:v="urn:schemas-microsoft-com:vml" xmlns:wp14="http://schemas.microsoft.com/office/word/2010/wordprocessingDrawing" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" xmlns:w10="urn:schemas-microsoft-com:office:word" xmlns:w14="http://schemas.microsoft.com/office/word/2010/wordml" xmlns:w15="http://schemas.microsoft.com/office/word/2012/wordml" xmlns:w16cex="http://schemas.microsoft.com/office/word/2018/wordml/cex" xmlns:w16cid="http://schemas.microsoft.com/office/word/2016/wordml/cid" xmlns:w16="http://schemas.microsoft.com/office/word/2018/wordml" xmlns:w16sdtdh="http://schemas.microsoft.com/office/word/2020/wordml/sdtdatahash" xmlns:w16se="http://schemas.microsoft.com/office/word/2015/wordml/symex" xmlns:wpg="http://schemas.microsoft.com/office/word/2010/wordprocessingGroup" xmlns:wpi="http://schemas.microsoft.com/office/word/2010/wordprocessingInk" xmlns:wne="http://schemas.microsoft.com/office/word/2006/wordml" xmlns:wps="http://schemas.microsoft.com/office/word/2010/wordprocessingShape">
+  <w:trHeight w:val="11370"/>
+</w:trPr>
+
+cell width 15.455194444444444
+00 style='Normal' align=None first=None left=None before=None after=None line=None :: '第一部分：实验分析与设计（可加页）'
+    runs: [('第一部分：实验分析与设计', None, 15.0, '黑体', '黑体'), ('（可加页）', None, None, '宋体', None)]
+01 style='Normal' align=None first=None left=None before=None after=None line=None :: '实验内容描述（问题域描述）'
+    runs: [('实验', None, None, '宋体', None), ('内容', None, None, '宋体', None), ('描述（问题域描述）', None, None, '宋体', None)]
+02 style='Normal' align=None first=None left=None before=None after=None line=None :: ''
+03 style='Normal' align=None first=None left=None before=None after=None line=None :: ''
+04 style='Normal' align=None first=None left=None before=None after=None line=None :: ''
+05 style='Normal' align=None first=None left=None before=None after=None line=None :: ''
+06 style='Normal' align=None first=None left=None before=None after=None line=None :: ''
+07 style='Normal' align=None first=None left=None before=None after=None line=None :: ''
+08 style='Normal' align=None first=None left=None before=None after=None line=None :: ''
+09 style='Normal' align=None first=None left=None before=None after=None line=None :: ''
+10 style='Normal' align=None first=None left=None before=None after=None line=None :: ''
+11 style='Normal' align=None first=None left=None before=None after=None line=None :: ''
+12 style='Normal' align=None first=None left=None before=None after=None line=None :: ''
+13 style='Normal' align=None first=None left=None before=None after=None line=None :: '实验基本原理与设计（包括实验方案设计，实验手段的确定，试验步骤等，用硬件逻辑或者算法描述）'
+    runs: [('实验基本原理与设计（包括实验方案设计，实验手段的确定，试验步骤等，用硬件逻辑或者算法描述）', None, None, '宋体', None)]
+14 style='Normal' align=None first=None left=None before=None after=None line=None :: ''
+15 style='Normal' align=None first=None left=None before=None after=None line=None :: ''
+16 style='Normal' align=None first=None left=None before=None after=None line=None :: ''
+17 style='Normal' align=None first=None left=None before=None after=None line=None :: ''
+18 style='Normal' align=None first=None left=None before=None after=None line=None :: ''
+19 style='Normal' align=None first=None left=None before=None after=None line=None :: ''
+20 style='Normal' align=None first=None left=None before=None after=None line=None :: ''
+21 style='Normal' align=None first=None left=None before=None after=None line=None :: ''
+22 style='Normal' align=None first=None left=None before=None after=None line=None :: ''
+23 style='Normal' align=None first=None left=None before=None after=None line=None :: ''
+24 style='Normal' align=None first=None left=None before=None after=None line=None :: ''
+25 style='Normal' align=None first=None left=None before=None after=None line=None :: ''
+26 style='Normal' align=None first=None left=None before=None after=None line=None :: ''
+27 style='Normal' align=None first=None left=None before=None after=None line=None :: ''
+28 style='Normal' align=None first=None left=None before=None after=None line=None :: ''
+29 style='Normal' align=None first=None left=None before=None after=None line=None :: ''
+30 style='Normal' align=None first=None left=None before=None after=None line=None :: ''
+31 style='Normal' align=None first=None left=None before=None after=None line=None :: ''
+32 style='Normal' align=None first=None left=None before=None after=None line=None :: ''
+33 style='Normal' align=None first=None left=None before=None after=None line=None :: ''
+34 style='Normal' align=None first=None left=None before=None after=None line=None :: '三、主要仪器设备及耗材'
+    runs: [('三、主要仪器设备及耗材', None, None, '宋体', None)]
+35 style='Normal' align=None first=None left=None before=None after=None line=None :: ''
+36 style='Normal' align=None first=None left=None before=None after=None line=None :: ''
+37 style='Normal' align=None first=None left=None before=None after=None line=None :: ''
+38 style='Normal' align=None first=None left=None before=None after=None line=None :: ''
+==================== TABLE 4
+trPr: <w:trPr xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:wpc="http://schemas.microsoft.com/office/word/2010/wordprocessingCanvas" xmlns:cx="http://schemas.microsoft.com/office/drawing/2014/chartex" xmlns:cx1="http://schemas.microsoft.com/office/drawing/2015/9/8/chartex" xmlns:cx2="http://schemas.microsoft.com/office/drawing/2015/10/21/chartex" xmlns:cx3="http://schemas.microsoft.com/office/drawing/2016/5/9/chartex" xmlns:cx4="http://schemas.microsoft.com/office/drawing/2016/5/10/chartex" xmlns:cx5="http://schemas.microsoft.com/office/drawing/2016/5/11/chartex" xmlns:cx6="http://schemas.microsoft.com/office/drawing/2016/5/12/chartex" xmlns:cx7="http://schemas.microsoft.com/office/drawing/2016/5/13/chartex" xmlns:cx8="http://schemas.microsoft.com/office/drawing/2016/5/14/chartex" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:aink="http://schemas.microsoft.com/office/drawing/2016/ink" xmlns:am3d="http://schemas.microsoft.com/office/drawing/2017/model3d" xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:m="http://schemas.openxmlformats.org/officeDocument/2006/math" xmlns:v="urn:schemas-microsoft-com:vml" xmlns:wp14="http://schemas.microsoft.com/office/word/2010/wordprocessingDrawing" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" xmlns:w10="urn:schemas-microsoft-com:office:word" xmlns:w14="http://schemas.microsoft.com/office/word/2010/wordml" xmlns:w15="http://schemas.microsoft.com/office/word/2012/wordml" xmlns:w16cex="http://schemas.microsoft.com/office/word/2018/wordml/cex" xmlns:w16cid="http://schemas.microsoft.com/office/word/2016/wordml/cid" xmlns:w16="http://schemas.microsoft.com/office/word/2018/wordml" xmlns:w16sdtdh="http://schemas.microsoft.com/office/word/2020/wordml/sdtdatahash" xmlns:w16se="http://schemas.microsoft.com/office/word/2015/wordml/symex" xmlns:wpg="http://schemas.microsoft.com/office/word/2010/wordprocessingGroup" xmlns:wpi="http://schemas.microsoft.com/office/word/2010/wordprocessingInk" xmlns:wne="http://schemas.microsoft.com/office/word/2006/wordml" xmlns:wps="http://schemas.microsoft.com/office/word/2010/wordprocessingShape">
+  <w:trHeight w:val="13677"/>
+</w:trPr>
+
+cell width 15.456958333333333
+00 style='Normal' align=None first=None left=None before=None after=None line=None :: '第二部分：实验调试与结果分析（可加页）'
+    runs: [('第二部分：实验调试与结果分析', None, 16.0, '黑体', '黑体'), ('（可加页）', None, None, '宋体', None)]
+01 style='Normal' align=None first=None left=None before=None after=None line=None :: '调试过程（包括调试方法描述、实验数据记录，实验现象记录，实验过程发现的问题等）'
+    runs: [('调试过程（包括调试方法描述、实验数据记录，实验现象记录，实验过程发现的问题等）', None, None, '宋体', None)]
+02 style='Normal' align=None first=None left=None before=None after=None line=None :: '包括系统结构图、1-2核心功能（用例）的详细设计以及至少2个单元测试用例，可附加页，正文中删去此行。'
+    runs: [('包括系统结构图、', None, None, '宋体', None), ('1', None, None, '宋体', None), ('-2', None, None, '宋体', None), ('核心功能', None, None, '宋体', None), ('（用例）', None, None, '宋体', None), ('的详细设计以及至少2个', None, None, '宋体', None), ('单元', None, None, '宋体', None), ('测试用例，可附加页，正文中删去此行。', None, None, '宋体', None)]
+03 style='Normal' align=None first=None left=None before=None after=None line=None :: ''
+04 style='Normal' align=None first=None left=None before=None after=None line=None :: ''
+05 style='Normal' align=None first=None left=None before=None after=None line=None :: ''
+06 style='Normal' align=None first=None left=None before=None after=None line=None :: ''
+07 style='Normal' align=None first=None left=None before=None after=None line=None :: ''
+08 style='Normal' align=None first=None left=None before=None after=None line=None :: ''
+09 style='Normal' align=None first=None left=None before=None after=None line=None :: ''
+10 style='Normal' align=None first=None left=None before=None after=None line=None :: ''
+11 style='Normal' align=None first=None left=None before=None after=None line=None :: ''
+12 style='Normal' align=None first=None left=None before=None after=None line=None :: ''
+13 style='Normal' align=None first=None left=None before=None after=None line=None :: ''
+14 style='Normal' align=None first=None left=None before=None after=None line=None :: ''
+15 style='Normal' align=None first=None left=None before=None after=None line=None :: ''
+16 style='Normal' align=None first=None left=None before=None after=None line=None :: ''
+17 style='Normal' align=None first=None left=None before=None after=None line=None :: ''
+18 style='Normal' align=None first=None left=None before=None after=None line=None :: ''
+19 style='Normal' align=None first=None left=None before=None after=None line=None :: ''
+20 style='Normal' align=None first=None left=None before=None after=None line=None :: ''
+21 style='Normal' align=None first=None left=None before=None after=None line=None :: '实验结果及分析（包括结果描述、实验现象分析、影响因素讨论、综合分析和结论等）'
+    runs: [('实验结果及分析（包括结果描述、实验现象分析、影响因素讨论、综合分析和结论等', None, None, '宋体', None), ('）', None, None, '宋体', None)]
+22 style='Normal' align=None first=None left=None before=None after=None line=None :: '记录所采用的测试工具及测试结果，正文中删去此行'
+    runs: [('记录所采用的测试工具及测试结果，正文中删去此行', None, None, '宋体', None)]
+23 style='Normal' align=None first=None left=None before=None after=None line=None :: ''
+24 style='Normal' align=None first=None left=None before=None after=None line=None :: ''
+25 style='Normal' align=None first=None left=None before=None after=None line=None :: ''
+26 style='Normal' align=None first=None left=None before=None after=None line=None :: ''
+27 style='Normal' align=None first=None left=None before=None after=None line=None :: ''
+28 style='Normal' align=None first=None left=None before=None after=None line=None :: ''
+29 style='Normal' align=None first=None left=None before=None after=None line=None :: ''
+30 style='Normal' align=None first=None left=None before=None after=None line=None :: ''
+31 style='Normal' align=None first=None left=None before=None after=None line=None :: ''
+32 style='Normal' align=None first=None left=None before=None after=None line=None :: '实验小结、建议及体会'
+    runs: [('实验小结、建议及体会', None, None, '宋体', None)]
+33 style='Normal' align=None first=None left=None before=None after=None line=None :: ''
+34 style='Normal' align=None first=None left=None before=None after=None line=None :: ''

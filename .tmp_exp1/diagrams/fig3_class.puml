@@ -1,0 +1,167 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Microsoft YaHei"
+skinparam dpi 220
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+hide circle
+hide empty members
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #333333
+  HeaderBackgroundColor #DCE6F1
+  FontSize 13
+  AttributeFontSize 11
+}
+skinparam package {
+  BackgroundColor #F7F9FC
+  BorderColor #333333
+  FontSize 14
+}
+skinparam arrowColor #333333
+skinparam note {
+  BackgroundColor #FFF8E1
+  BorderColor #999999
+  FontSize 11
+}
+
+package "用户与权限" {
+  class User {
+    - id : Integer
+    - username : String
+    - password_hash : String
+    - real_name : String
+    - student_no : String
+    - role : String
+    - lab : String
+    - phone : String
+    - status : String
+    - created_at : DateTime
+    + set_password(raw)
+    + check_password(raw)
+    + has_role(*roles) : Boolean
+    + is_active : Boolean
+  }
+  class Card {
+    - id : Integer
+    - uid : String
+    - user_id : Integer
+    - status : String
+    - bind_time : DateTime
+    + status_label : String
+  }
+  class DoorPermission {
+    - id : Integer
+    - user_id : Integer
+    - door_id : Integer
+    - perm_type : String
+    - valid_from : DateTime
+    - valid_to : DateTime
+    - verifier_id : Integer
+    - enabled : Boolean
+    + state : String
+    + state_label : String
+    + is_valid_now() : Boolean
+  }
+  class Door {
+    - id : Integer
+    - device_id : Integer
+    - door_no : Integer
+    - label : String
+    - lock_status : String
+    + display_name : String
+  }
+}
+
+package "试剂与记录" {
+  class Reagent {
+    - id : Integer
+    - name : String
+    - cas_no : String
+    - spec : String
+    - unit : String
+    - quantity : Float
+    - hazard_level : String
+    - location_door_id : Integer
+    - expiry_date : Date
+    - low_threshold : Float
+    - status : String
+    + is_low_stock : Boolean
+    + expiry_state(warn_days) : String
+    + is_unavailable : Boolean
+    + location_label : String
+  }
+  class AccessRecord {
+    - id : Integer
+    - card_uid : String
+    - user_id : Integer
+    - door_id : Integer
+    - reagent_id : Integer
+    - op_type : String
+    - quantity : Float
+    - result : String
+    - deny_reason : String
+    - verify_user_id : Integer
+    - event_time : DateTime
+    - source : String
+  }
+  class Alert {
+    - id : Integer
+    - alert_type : String
+    - level : String
+    - target_type : String
+    - target_id : Integer
+    - message : String
+    - status : String
+    - created_at : DateTime
+    - handled_by : Integer
+    - handled_at : DateTime
+    - note : String
+  }
+}
+
+package "设备与审计" {
+  class Device {
+    - id : Integer
+    - device_no : String
+    - name : String
+    - location : String
+    - status : String
+    - last_heartbeat : DateTime
+  }
+  class EnvRecord {
+    - id : Integer
+    - device_id : Integer
+    - temperature : Float
+    - humidity : Float
+    - record_time : DateTime
+  }
+  class OpLog {
+    - id : Integer
+    - operator_id : Integer
+    - action : String
+    - target_type : String
+    - target_id : Integer
+    - detail : String
+    - ip : String
+    - created_at : DateTime
+  }
+}
+
+User "1" -- "*" Card : 绑定
+User "1" -- "*" DoorPermission : 被授权
+Door "1" -- "*" DoorPermission : 授权对象
+Door "1" -- "*" Reagent : 存放
+Device "1" -- "16" Door : 包含
+User "1" -- "*" AccessRecord : 操作人
+User "0..1" -- "*" AccessRecord : 核验人
+Door "1" -- "*" AccessRecord : 发生柜门
+Reagent "1" -- "*" AccessRecord : 涉及试剂
+Device "1" -- "*" EnvRecord : 上报
+User "1" -- "*" OpLog : 操作
+User "1" -- "*" Alert : 处理
+note bottom of Alert
+  target_type / target_id 多态指向
+  reagent、door、device 或 record
+end note
+@enduml

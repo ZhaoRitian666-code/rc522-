@@ -1,0 +1,11 @@
+2 TBL rows 1 row 0 height 495 hRule None cantSplit False pbb False
+28 TBL rows 4 row 0 height 452 hRule None cantSplit False pbb False
+28 TBL rows 4 row 1 height 459 hRule None cantSplit False pbb False
+28 TBL rows 4 row 2 height 449 hRule None cantSplit False pbb False
+28 TBL rows 4 row 3 height 11370 hRule None cantSplit False pbb False
+30 TBL rows 1 row 0 height 14013 hRule None cantSplit False pbb False
+33 TBL rows 4 row 0 height 452 hRule None cantSplit False pbb False
+33 TBL rows 4 row 1 height 459 hRule None cantSplit False pbb False
+33 TBL rows 4 row 2 height 449 hRule None cantSplit False pbb False
+33 TBL rows 4 row 3 height 11370 hRule None cantSplit False pbb False
+35 TBL rows 1 row 0 height 13677 hRule None cantSplit False pbb False

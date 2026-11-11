@@ -1,0 +1,40 @@
+@startwbs
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Microsoft YaHei"
+skinparam dpi 200
+skinparam shadowing false
+skinparam wbs {
+  BackgroundColor #FFFFFF
+  BorderColor #333333
+  FontSize 14
+  ArrowColor #333333
+}
+* 实验室智能试剂存取终端云端管理平台
+** M1 认证与权限
+*** 登录 / 注册 / 审核
+*** 用户与角色管理
+*** RFID 卡绑定 / 挂失
+*** 三级柜门授权
+** M2 试剂台账
+*** 增删改查与筛选
+*** 库存调整与流水
+*** 效期锁定
+*** Excel 导入 / 导出
+** M3 存取记录
+*** 统一事件裁决
+*** 双人核验
+*** 四方溯源查询
+*** 记录导出
+*** 设备事件接口
+** M4 预警管理
+*** 五类巡检
+*** 24 小时去重
+*** 处理 / 忽略留痕
+*** 预警统计
+** M5 系统管理
+*** 仪表盘
+*** 设备心跳与在线判定
+*** 环境曲线
+*** 操作日志
+*** 模拟终端
+@enduml

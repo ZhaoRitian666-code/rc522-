@@ -1,0 +1,20 @@
+--- PARAGRAPHS ---
+0 [Normal] 个人工作清单
+3 [List Paragraph] 项目数据概况
+5 [List Paragraph] AI协同记录
+7 [List Paragraph] 班级开发公约履行
+8 [List Paragraph] （简要描述班级公约履行情况）
+10 [List Paragraph] 个人工作亮点
+11 [List Paragraph] （记录课程项目实施过程体现的个人工程能力亮点，包括但不限于质量需求可验证性、异常容错处理、代码审查、主要重构等）
+--- TABLES --- 3
+TABLE 0 3x4
+  姓名 |  | 班级 | 
+  项目名称 |  |  | 
+  个人分工 / （个人项目可不填此栏） |  |  | 
+TABLE 1 3x4
+  总代码行数 |  | AI辅助代码行数 | 
+  测试用例数 |  | 质量需求对应的测试用例数 | 
+  Git提交次数 |  | 迭代版本数 | 
+TABLE 2 2x4
+  AI工具 | 使用阶段 | 主要用途 | 使用频率
+   |  |  | 

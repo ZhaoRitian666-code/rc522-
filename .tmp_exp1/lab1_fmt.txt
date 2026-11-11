@@ -1,0 +1,44 @@
+00 align=None first=None before=8.0 after=4.0 line=None rule=None :: '实验内容描述（问题域描述）'
+    [('实验内容描述（问题域描述）', True, 12.0, 'Times New Roman', '黑体')]
+01 align=None first=0.7408333333333333 before=None after=2.0 line=1.4 rule=MULTIPLE (5) :: '本次实验选题为高校实验室器材借用管理系统。目前实验室器材借用主要依靠纸质人工登记，存在四方面问题：一是库存数量不透明，学'
+    [('本次实验选题为高校实验室器材借', False, 10.5, 'Times New Roman', '宋体')]
+02 align=None first=0.7408333333333333 before=None after=2.0 line=1.4 rule=MULTIPLE (5) :: '系统包含三类用户角色：学生、实验员、系统管理员。学生负责查询器材库存、提交借用申请、查看个人借用记录并接收逾期提醒；实验'
+    [('系统包含三类用户角色：学生、实', False, 10.5, 'Times New Roman', '宋体')]
+03 align=None first=None before=8.0 after=4.0 line=None rule=None :: '实验基本原理与设计'
+    [('实验基本原理与设计', True, 12.0, 'Times New Roman', '黑体')]
+04 align=None first=None before=4.0 after=2.0 line=None rule=None :: '（一）实验原理'
+    [('（一）实验原理', True, 10.5, 'Times New Roman', '黑体')]
+05 align=None first=0.7408333333333333 before=None after=2.0 line=1.4 rule=MULTIPLE (5) :: '1. 需求获取原理：采用调研、访谈、原型等方法，通过分析用户角色，按照“角色—功能—价值”模式编写用户故事，全面收集功能'
+    [('1. 需求获取原理：采用调研、', False, 10.5, 'Times New Roman', '宋体')]
+06 align=None first=0.7408333333333333 before=None after=2.0 line=1.4 rule=MULTIPLE (5) :: '2. 面向对象分析原理：以对象为核心模拟现实业务，从对象的属性、行为及对象间关联抽象系统特性，使用用例图、分析类图、时序'
+    [('2. 面向对象分析原理：以对象', False, 10.5, 'Times New Roman', '宋体')]
+07 align=None first=0.7408333333333333 before=None after=2.0 line=1.4 rule=MULTIPLE (5) :: '3. 需求验证原理：按照严密性、全面性、一致性标准检查需求与模型，确认无歧义、无遗漏、无冲突，并补充非功能质量需求。'
+    [('3. 需求验证原理：按照严密性', False, 10.5, 'Times New Roman', '宋体')]
+08 align=None first=0.7408333333333333 before=None after=2.0 line=1.4 rule=MULTIPLE (5) :: '4. 云平台协同原理：在华为 CodeArts 中创建 Scrum 项目，使用 Epic（史诗）、Feature（特性）'
+    [('4. 云平台协同原理：在华为 ', False, 10.5, 'Times New Roman', '宋体')]
+09 align=None first=None before=4.0 after=2.0 line=None rule=None :: '（二）实验方案与总体步骤'
+    [('（二）实验方案与总体步骤', True, 10.5, 'Times New Roman', '黑体')]
+10 align=None first=0.7408333333333333 before=None after=2.0 line=1.4 rule=MULTIPLE (5) :: '本次实验采用面向对象分析方法，在华为 CodeArts 的 Scrum 项目中完成全部需求管理工作。总体步骤为：步骤3 '
+    [('本次实验采用面向对象分析方法，', False, 10.5, 'Times New Roman', '宋体')]
+11 align=None first=None before=4.0 after=2.0 line=None rule=None :: '（三）实验步骤3：可行性分析'
+    [('（三）实验步骤3：可行性分析', True, 10.5, 'Times New Roman', '黑体')]
+12 align=None first=0.7408333333333333 before=None after=2.0 line=1.4 rule=MULTIPLE (5) :: '1. 技术可行性：本系统属于小型信息管理系统，核心功能为数据增删改查与简单审批流程，无复杂算法和高并发要求，采用成熟的 '
+    [('1. 技术可行性：本系统属于小', False, 10.5, 'Times New Roman', '宋体')]
+13 align=None first=0.7408333333333333 before=None after=2.0 line=1.4 rule=MULTIPLE (5) :: '2. 经济可行性：本项目为课程实验，开发工具与华为 CodeArts 基础版均免费使用，无软件采购成本；系统投入使用后可'
+    [('2. 经济可行性：本项目为课程', False, 10.5, 'Times New Roman', '宋体')]
+14 align=None first=0.7408333333333333 before=None after=2.0 line=1.4 rule=MULTIPLE (5) :: '3. 社会可行性：系统用户均为在校师生，具备基础计算机操作能力，系统遵循常规后台管理操作逻辑，学习成本低；系统仅用于校内'
+    [('3. 社会可行性：系统用户均为', False, 10.5, 'Times New Roman', '宋体')]
+15 align=None first=0.7408333333333333 before=None after=2.0 line=1.4 rule=MULTIPLE (5) :: '结论：系统在技术、经济、社会三方面均具备可行性，可以开展需求分析工作。'
+    [('结论：系统在技术、经济、社会三', False, 10.5, 'Times New Roman', '宋体')]
+16 align=None first=None before=4.0 after=2.0 line=None rule=None :: '（四）实验步骤4：需求获取'
+    [('（四）实验步骤4：需求获取', True, 10.5, 'Times New Roman', '黑体')]
+17 align=None first=0.7408333333333333 before=None after=2.0 line=1.4 rule=MULTIPLE (5) :: '通过需求调研识别系统角色，明确各角色职责与核心诉求，角色分析结果如下：'
+    [('通过需求调研识别系统角色，明确', False, 10.5, 'Times New Roman', '宋体')]
+18 align=None first=None before=None after=None line=None rule=None :: ''
+    []
+19 align=None first=None before=None after=2.0 line=None rule=None :: ''
+    []
+--- style Normal ---
+font None 10.5
+pf None None
+eastAsia None

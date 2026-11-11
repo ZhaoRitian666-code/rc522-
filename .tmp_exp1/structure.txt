@@ -1,0 +1,41 @@
+000 P style='Normal' img=0 br=0 sect=0 :: 
+001 P style='Normal' img=0 br=0 sect=0 :: 
+002 TABLE rows=1 cols=4 :: 学生学号 | 1024005198 | 实验课成绩 | 
+003 P style='Normal' img=0 br=0 sect=0 :: 
+004 P style='Normal' img=0 br=0 sect=0 :: 
+005 P style='Normal' img=0 br=0 sect=0 :: 
+006 P style='Normal' img=0 br=0 sect=0 :: 
+007 P style='Normal' img=0 br=0 sect=0 :: 
+008 P style='Normal' img=0 br=0 sect=0 :: 
+009 P style='Normal' img=0 br=0 sect=0 :: 武汉理工大学
+010 P style='Normal' img=0 br=0 sect=0 :: 学 生 实 验 报 告 书
+011 P style='Normal' img=0 br=0 sect=0 :: 
+012 P style='Normal' img=0 br=0 sect=0 :: 
+013 P style='Normal' img=0 br=0 sect=0 :: 
+014 P style='Normal' img=0 br=0 sect=0 :: 
+015 P style='Normal' img=0 br=0 sect=0 :: 
+016 P style='Normal' img=0 br=0 sect=0 :: 实验课程名称        软件工程             
+017 P style='Normal' img=0 br=0 sect=0 :: 开 课 学 院         人工智能学院      
+018 P style='Normal' img=0 br=0 sect=0 :: 指导老师姓名        邱奇志              
+019 P style='Normal' img=0 br=0 sect=0 :: 学 生 姓 名         赵文博               
+020 P style='Normal' img=0 br=0 sect=0 :: 学生专业班级        计算机zy2402               
+021 P style='Normal' img=0 br=0 sect=0 :: 
+022 P style='Normal' img=0 br=0 sect=0 :: 
+023 P style='Normal' img=0 br=0 sect=0 :: 
+024 P style='Normal' img=0 br=0 sect=0 :: 2026—2027学年  第一学期
+025 P style='Normal' img=0 br=0 sect=0 :: 
+026 P style='Normal' img=0 br=0 sect=0 :: 
+027 P style='Normal' img=0 br=0 sect=0 :: 实验课程名称：      软件工程             
+028 TABLE rows=4 cols=6 :: 实验项目名称 | 基于华为云的系统分析 | 基于华为云的系统分析 | 基于华为云的系统分析 | 实验成绩 |  // 实验者 | 赵文博 | 专业班级 | 计算机zy2402 | 组别 |  // 同组者 |  |  |  | 实验日期 |   2026年  11月  5日
+029 P style='Normal' img=0 br=0 sect=0 :: 
+030 TABLE rows=1 cols=1 :: 调试过程 实验步骤7：云平台应用（华为 CodeArts
+031 P style='Normal' img=0 br=0 sect=0 :: 
+032 P style='Normal' img=0 br=0 sect=0 :: 实验课程名称：                   
+033 TABLE rows=4 cols=6 :: 实验项目名称 | 系统的设计与实现 | 系统的设计与实现 | 系统的设计与实现 | 实验成绩 |  // 实验者 |  | 专业班级 |  | 组别 |  // 同组者 |  |  |  | 实验日期 |   年  月  日
+034 P style='Normal' img=0 br=0 sect=0 :: 
+035 TABLE rows=1 cols=1 :: 第二部分：实验调试与结果分析（可加页） 调试过程（包括调
+036 P style='Normal' img=0 br=0 sect=0 :: 
+037 SECTPR
+
+SECTIONS 1
+0 start NEW_PAGE (2) page 21.00086111111111 29.70036111111111 margins 2.00025 1.5010694444444443 3.1697083333333333 3.1697083333333333 header True footer True

@@ -1,0 +1,186 @@
+=== body order ===
+  P: <empty>
+  P: <empty>
+[TABLE 0]
+  P: <empty>
+  P: <empty>
+  P: <empty>
+  P: <empty>
+  P: <empty>
+  P: <empty>
+  P: 武汉理工大学
+  P: 学 生 实 验 报 告 书
+  P: <empty>
+  P: <empty>
+  P: <empty>
+  P: <empty>
+  P: <empty>
+  P: 实验课程名称        软件工程
+  P: 开 课 学 院         人工智能学院
+  P: 指导老师姓名        邱奇志
+  P: 学 生 姓 名         赵文博
+  P: 学生专业班级        计算机zy2402
+  P: <empty>
+  P: <empty>
+  P: <empty>
+  P: 2026—2027学年  第一学期
+  P: <empty>
+  P: <empty>
+  P: 实验课程名称：      软件工程
+[TABLE 1]
+  P: <empty>
+[TABLE 2]
+  P: <empty>
+  P: 实验课程名称：
+[TABLE 3]
+  P: <empty>
+[TABLE 4]
+  P: <empty>
+
+=== tables ===
+
+--- table 0: rows=1 cols=4 style=Normal Table
+  r0c0: paras=1 nonempty=1 trHeight=495
+     text='学生学号' style='Normal' align=CENTER (1) first_line=None line=None after=None
+  r0c1: paras=1 nonempty=1 trHeight=495
+     text='1024005198' style='Normal' align=CENTER (1) first_line=None line=None after=None
+  r0c2: paras=1 nonempty=1 trHeight=495
+     text='实验课成绩' style='Normal' align=CENTER (1) first_line=None line=None after=None
+  r0c3: paras=1 nonempty=0 trHeight=495
+     text='' style='Normal' align=CENTER (1) first_line=None line=None after=None
+
+--- table 1: rows=4 cols=6 style=Normal Table
+  r0c0: paras=1 nonempty=1 trHeight=452
+     text='实验项目名称' style='Normal' align=CENTER (1) first_line=None line=None after=None
+  r0c1: paras=1 nonempty=1 trHeight=452
+     text='基于华为云的系统分析' style='Normal' align=CENTER (1) first_line=None line=None after=None
+  r0c2: paras=1 nonempty=1 trHeight=452
+     text='基于华为云的系统分析' style='Normal' align=CENTER (1) first_line=None line=None after=None
+  r0c3: paras=1 nonempty=1 trHeight=452
+     text='基于华为云的系统分析' style='Normal' align=CENTER (1) first_line=None line=None after=None
+  r0c4: paras=1 nonempty=1 trHeight=452
+     text='实验成绩' style='Normal' align=CENTER (1) first_line=None line=None after=None
+  r0c5: paras=1 nonempty=0 trHeight=452
+     text='' style='Normal' align=CENTER (1) first_line=None line=None after=None
+  r1c0: paras=1 nonempty=1 trHeight=459
+     text='实验者' style='Normal' align=CENTER (1) first_line=None line=None after=None
+  r1c1: paras=1 nonempty=1 trHeight=459
+     text='赵文博' style='Normal' align=CENTER (1) first_line=None line=None after=None
+  r1c2: paras=1 nonempty=1 trHeight=459
+     text='专业班级' style='Normal' align=CENTER (1) first_line=None line=None after=None
+  r1c3: paras=1 nonempty=1 trHeight=459
+     text='计算机zy2402' style='Normal' align=CENTER (1) first_line=None line=None after=None
+  r1c4: paras=1 nonempty=1 trHeight=459
+     text='组别' style='Normal' align=CENTER (1) first_line=None line=None after=None
+  r1c5: paras=1 nonempty=0 trHeight=459
+     text='' style='Normal' align=CENTER (1) first_line=None line=None after=None
+  r2c0: paras=1 nonempty=1 trHeight=449
+     text='同组者' style='Normal' align=CENTER (1) first_line=None line=None after=None
+  r2c1: paras=1 nonempty=0 trHeight=449
+     text='' style='Normal' align=CENTER (1) first_line=None line=None after=None
+  r2c2: paras=1 nonempty=0 trHeight=449
+     text='' style='Normal' align=CENTER (1) first_line=None line=None after=None
+  r2c3: paras=1 nonempty=0 trHeight=449
+     text='' style='Normal' align=CENTER (1) first_line=None line=None after=None
+  r2c4: paras=1 nonempty=1 trHeight=449
+     text='实验日期' style='Normal' align=CENTER (1) first_line=None line=None after=None
+  r2c5: paras=1 nonempty=1 trHeight=449
+     text='  2026年  11月  5日' style='Normal' align=CENTER (1) first_line=None line=None after=None
+  r3c0: paras=42 nonempty=34 trHeight=11370
+     text='实验内容描述（问题域描述）' style='Normal' align=None first_line=None line=None after=50800
+     text='本次实验选题为高校实验室器材借用管理系统。目前实验室器材借用主要依靠纸质人工登记，存在四方面问题：一是库存数量不透明，学' style='Normal' align=None first_line=266700 line=1.4 after=25400
+     text='系统包含三类用户角色：学生、实验员、系统管理员。学生负责查询器材库存、提交借用申请、查看个人借用记录并接收逾期提醒；实验' style='Normal' align=None first_line=266700 line=1.4 after=25400
+  r3c1: paras=42 nonempty=34 trHeight=11370
+     text='实验内容描述（问题域描述）' style='Normal' align=None first_line=None line=None after=50800
+     text='本次实验选题为高校实验室器材借用管理系统。目前实验室器材借用主要依靠纸质人工登记，存在四方面问题：一是库存数量不透明，学' style='Normal' align=None first_line=266700 line=1.4 after=25400
+     text='系统包含三类用户角色：学生、实验员、系统管理员。学生负责查询器材库存、提交借用申请、查看个人借用记录并接收逾期提醒；实验' style='Normal' align=None first_line=266700 line=1.4 after=25400
+  r3c2: paras=42 nonempty=34 trHeight=11370
+     text='实验内容描述（问题域描述）' style='Normal' align=None first_line=None line=None after=50800
+     text='本次实验选题为高校实验室器材借用管理系统。目前实验室器材借用主要依靠纸质人工登记，存在四方面问题：一是库存数量不透明，学' style='Normal' align=None first_line=266700 line=1.4 after=25400
+     text='系统包含三类用户角色：学生、实验员、系统管理员。学生负责查询器材库存、提交借用申请、查看个人借用记录并接收逾期提醒；实验' style='Normal' align=None first_line=266700 line=1.4 after=25400
+  r3c3: paras=42 nonempty=34 trHeight=11370
+     text='实验内容描述（问题域描述）' style='Normal' align=None first_line=None line=None after=50800
+     text='本次实验选题为高校实验室器材借用管理系统。目前实验室器材借用主要依靠纸质人工登记，存在四方面问题：一是库存数量不透明，学' style='Normal' align=None first_line=266700 line=1.4 after=25400
+     text='系统包含三类用户角色：学生、实验员、系统管理员。学生负责查询器材库存、提交借用申请、查看个人借用记录并接收逾期提醒；实验' style='Normal' align=None first_line=266700 line=1.4 after=25400
+  r3c4: paras=42 nonempty=34 trHeight=11370
+     text='实验内容描述（问题域描述）' style='Normal' align=None first_line=None line=None after=50800
+     text='本次实验选题为高校实验室器材借用管理系统。目前实验室器材借用主要依靠纸质人工登记，存在四方面问题：一是库存数量不透明，学' style='Normal' align=None first_line=266700 line=1.4 after=25400
+     text='系统包含三类用户角色：学生、实验员、系统管理员。学生负责查询器材库存、提交借用申请、查看个人借用记录并接收逾期提醒；实验' style='Normal' align=None first_line=266700 line=1.4 after=25400
+  r3c5: paras=42 nonempty=34 trHeight=11370
+     text='实验内容描述（问题域描述）' style='Normal' align=None first_line=None line=None after=50800
+     text='本次实验选题为高校实验室器材借用管理系统。目前实验室器材借用主要依靠纸质人工登记，存在四方面问题：一是库存数量不透明，学' style='Normal' align=None first_line=266700 line=1.4 after=25400
+     text='系统包含三类用户角色：学生、实验员、系统管理员。学生负责查询器材库存、提交借用申请、查看个人借用记录并接收逾期提醒；实验' style='Normal' align=None first_line=266700 line=1.4 after=25400
+
+--- table 2: rows=1 cols=1 style=Normal Table
+  r0c0: paras=29 nonempty=27 trHeight=14013
+     text='调试过程' style='Normal' align=None first_line=None line=None after=50800
+     text='实验步骤7：云平台应用（华为 CodeArts）' style='Normal' align=None first_line=None line=None after=25400
+     text='1. 创建 Scrum 项目与成员权限：登录华为 CodeArts，新建 Scrum 项目，项目名称为“实验室器材借用管' style='Normal' align=None first_line=266700 line=1.4 after=25400
+
+--- table 3: rows=4 cols=6 style=Normal Table
+  r0c0: paras=1 nonempty=1 trHeight=452
+     text='实验项目名称' style='Normal' align=CENTER (1) first_line=None line=None after=None
+  r0c1: paras=1 nonempty=1 trHeight=452
+     text='系统的设计与实现' style='Normal' align=CENTER (1) first_line=None line=None after=None
+  r0c2: paras=1 nonempty=1 trHeight=452
+     text='系统的设计与实现' style='Normal' align=CENTER (1) first_line=None line=None after=None
+  r0c3: paras=1 nonempty=1 trHeight=452
+     text='系统的设计与实现' style='Normal' align=CENTER (1) first_line=None line=None after=None
+  r0c4: paras=1 nonempty=1 trHeight=452
+     text='实验成绩' style='Normal' align=CENTER (1) first_line=None line=None after=None
+  r0c5: paras=1 nonempty=0 trHeight=452
+     text='' style='Normal' align=CENTER (1) first_line=None line=None after=None
+  r1c0: paras=1 nonempty=1 trHeight=459
+     text='实验者' style='Normal' align=CENTER (1) first_line=None line=None after=None
+  r1c1: paras=1 nonempty=0 trHeight=459
+     text='' style='Normal' align=CENTER (1) first_line=None line=None after=None
+  r1c2: paras=1 nonempty=1 trHeight=459
+     text='专业班级' style='Normal' align=CENTER (1) first_line=None line=None after=None
+  r1c3: paras=1 nonempty=0 trHeight=459
+     text='' style='Normal' align=CENTER (1) first_line=None line=None after=None
+  r1c4: paras=1 nonempty=1 trHeight=459
+     text='组别' style='Normal' align=CENTER (1) first_line=None line=None after=None
+  r1c5: paras=1 nonempty=0 trHeight=459
+     text='' style='Normal' align=CENTER (1) first_line=None line=None after=None
+  r2c0: paras=1 nonempty=1 trHeight=449
+     text='同组者' style='Normal' align=CENTER (1) first_line=None line=None after=None
+  r2c1: paras=1 nonempty=0 trHeight=449
+     text='' style='Normal' align=CENTER (1) first_line=None line=None after=None
+  r2c2: paras=1 nonempty=0 trHeight=449
+     text='' style='Normal' align=CENTER (1) first_line=None line=None after=None
+  r2c3: paras=1 nonempty=0 trHeight=449
+     text='' style='Normal' align=CENTER (1) first_line=None line=None after=None
+  r2c4: paras=1 nonempty=1 trHeight=449
+     text='实验日期' style='Normal' align=CENTER (1) first_line=None line=None after=None
+  r2c5: paras=1 nonempty=1 trHeight=449
+     text='  年  月  日' style='Normal' align=CENTER (1) first_line=None line=None after=None
+  r3c0: paras=39 nonempty=4 trHeight=11370
+     text='第一部分：实验分析与设计（可加页）' style='Normal' align=None first_line=None line=None after=None
+     text='实验内容描述（问题域描述）' style='Normal' align=None first_line=None line=None after=None
+     text='' style='Normal' align=None first_line=None line=None after=None
+  r3c1: paras=39 nonempty=4 trHeight=11370
+     text='第一部分：实验分析与设计（可加页）' style='Normal' align=None first_line=None line=None after=None
+     text='实验内容描述（问题域描述）' style='Normal' align=None first_line=None line=None after=None
+     text='' style='Normal' align=None first_line=None line=None after=None
+  r3c2: paras=39 nonempty=4 trHeight=11370
+     text='第一部分：实验分析与设计（可加页）' style='Normal' align=None first_line=None line=None after=None
+     text='实验内容描述（问题域描述）' style='Normal' align=None first_line=None line=None after=None
+     text='' style='Normal' align=None first_line=None line=None after=None
+  r3c3: paras=39 nonempty=4 trHeight=11370
+     text='第一部分：实验分析与设计（可加页）' style='Normal' align=None first_line=None line=None after=None
+     text='实验内容描述（问题域描述）' style='Normal' align=None first_line=None line=None after=None
+     text='' style='Normal' align=None first_line=None line=None after=None
+  r3c4: paras=39 nonempty=4 trHeight=11370
+     text='第一部分：实验分析与设计（可加页）' style='Normal' align=None first_line=None line=None after=None
+     text='实验内容描述（问题域描述）' style='Normal' align=None first_line=None line=None after=None
+     text='' style='Normal' align=None first_line=None line=None after=None
+  r3c5: paras=39 nonempty=4 trHeight=11370
+     text='第一部分：实验分析与设计（可加页）' style='Normal' align=None first_line=None line=None after=None
+     text='实验内容描述（问题域描述）' style='Normal' align=None first_line=None line=None after=None
+     text='' style='Normal' align=None first_line=None line=None after=None
+
+--- table 4: rows=1 cols=1 style=Normal Table
+  r0c0: paras=35 nonempty=6 trHeight=13677
+     text='第二部分：实验调试与结果分析（可加页）' style='Normal' align=None first_line=None line=None after=None
+     text='调试过程（包括调试方法描述、实验数据记录，实验现象记录，实验过程发现的问题等）' style='Normal' align=None first_line=None line=None after=None
+     text='包括系统结构图、1-2核心功能（用例）的详细设计以及至少2个单元测试用例，可附加页，正文中删去此行。' style='Normal' align=None first_line=None line=None after=None

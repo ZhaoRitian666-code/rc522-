@@ -1,0 +1,60 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Microsoft YaHei"
+skinparam dpi 200
+skinparam shadowing false
+skinparam componentStyle rectangle
+skinparam rectangle {
+  BackgroundColor #FFFFFF
+  BorderColor #333333
+  FontSize 14
+}
+skinparam package {
+  BackgroundColor #F7F9FC
+  BorderColor #333333
+  FontSize 15
+}
+skinparam database {
+  BackgroundColor #FFFFFF
+  BorderColor #333333
+}
+skinparam arrowColor #333333
+skinparam arrowThickness 1.2
+
+actor "学生 / 教师 / 管理员" as U
+actor "ESP32 + RC522\n16 门柜" as D
+
+package "表现层" as P {
+  rectangle "Web 页面\nJinja2 + Bootstrap 5 + ECharts" as UI
+}
+package "接口层  Flask 蓝图 · 48 条路由" as A {
+  rectangle "认证与权限\nauth / users / perms" as A1
+  rectangle "试剂台账\nreagents" as A2
+  rectangle "记录与预警\nrecords / alerts / system" as A3
+  rectangle "模拟终端\nterminal / main" as A4
+}
+package "业务层  Service · 8 个模块" as S {
+  rectangle "用户与权限\nuser_service / perm_service" as S1
+  rectangle "试剂台账\nreagent_service" as S2
+  rectangle "记录与预警\nrecord_service / alert_service\nsystem_service" as S3
+  rectangle "终端与审计\nterminal_service / log_service" as S4
+}
+package "数据层" as DB {
+  database "SQLite\n10 张表" as DB1
+}
+
+U --> UI
+D --> A3 : HTTP  POST /records/api/event\nX-Device-Token
+UI --> A1
+UI --> A2
+UI --> A3
+UI --> A4
+A1 --> S1
+A2 --> S2
+A3 --> S3
+A4 --> S4
+S1 --> DB1
+S2 --> DB1
+S3 --> DB1
+S4 --> DB1
+@enduml

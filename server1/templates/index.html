@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+
+{% block title %}首页 · 实验室智能试剂存取终端{% endblock %}
+
+{% block content %}
+
+<!-- 头部横幅 -->
+<div class="p-4 p-md-5 mb-4 rounded-3 bg-primary-subtle border">
+  <div class="row align-items-center">
+    <div class="col-md-8">
+      <h1 class="display-6 fw-semibold text-primary-emphasis">
+        <i class="bi bi-box-seam me-2"></i>实验室智能试剂存取终端
+      </h1>
+      <p class="lead mb-2 text-secondary-emphasis">
+        面向高校化学、生物、材料类实验室的试剂全流程数字化管控平台
+      </p>
+      <p class="text-muted mb-0">
+        <i class="bi bi-person-badge me-1"></i>人 — 柜 — 试剂 — 时间，四方数据自动绑定，全流程可溯源
+      </p>
+    </div>
+    <div class="col-md-4 text-md-end mt-3 mt-md-0">
+      <span class="badge bg-success fs-6 mb-2">
+        <i class="bi bi-check-circle me-1"></i>系统运行中
+      </span>
+      <div class="small text-muted mt-2">当前版本：{{ config.APP_STAGE }}</div>
+    </div>
+  </div>
+</div>
+
+<!-- 子系统列表 -->
+<h5 class="mb-3 text-secondary">
+  <i class="bi bi-grid-3x3-gap me-1"></i>三个子系统
+</h5>
+
+<div class="row g-3">
+  {% set modules = [
+    {'name': '用户与权限', 'icon': 'bi-people-fill', 'desc': '注册登录 · RBAC 角色 · 卡绑定 · 三级权限',
+     'color': 'primary', 'no': '①', 'url': user_url},
+    {'name': '试剂管理', 'icon': 'bi-eyedropper', 'desc': '试剂台账 · 有效期管理 · Excel 导入导出',
+     'color': 'success', 'no': '②', 'url': url_for('reagents.index')},
+    {'name': '存取记录', 'icon': 'bi-clipboard-data', 'desc': '刷卡判定 · 四方绑定 · 全流程溯源',
+     'color': 'info', 'no': '③', 'url': url_for('records.index')}
+  ] %}
+
+  {% for m in modules %}
+  <div class="col-12 col-sm-6 col-lg-4">
+    <a class="text-decoration-none" href="{{ m.url }}">
+    <div class="card h-100 shadow-sm module-card">
+      <div class="card-body">
+        <div class="d-flex justify-content-between align-items-start mb-3">
+          <div class="module-icon bg-{{ m.color }}-subtle text-{{ m.color }}-emphasis">
+            <i class="bi {{ m.icon }}"></i>
+          </div>
+          <span class="badge bg-success-subtle text-success-emphasis">
+            <i class="bi bi-check-circle me-1"></i>可用
+          </span>
+        </div>
+        <h6 class="card-title mb-1 text-body">
+          <span class="text-muted me-1">{{ m.no }}</span>{{ m.name }}
+        </h6>
+        <p class="card-text text-muted small mb-0">{{ m.desc }}</p>
+        <div class="mt-3 small text-primary-emphasis fw-semibold">
+          进入子系统 <i class="bi bi-arrow-right-short"></i>
+        </div>
+      </div>
+    </div>
+    </a>
+  </div>
+  {% endfor %}
+</div>
+
+<!-- 系统信息 -->
+<div class="card mt-4 shadow-sm">
+  <div class="card-header bg-white fw-semibold">
+    <i class="bi bi-info-circle me-1"></i>系统信息
+  </div>
+  <div class="card-body">
+    <div class="row g-3 small">
+      <div class="col-6 col-md-3">
+        <div class="text-muted">技术栈</div>
+        <div class="fw-semibold">Flask + SQLAlchemy + SQLite</div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="text-muted">前端</div>
+        <div class="fw-semibold">Bootstrap 5（本地）</div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="text-muted">设备接入</div>
+        <div class="fw-semibold">设备事件接口（预留）</div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="text-muted">柜门数量</div>
+        <div class="fw-semibold">16 门</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock %}

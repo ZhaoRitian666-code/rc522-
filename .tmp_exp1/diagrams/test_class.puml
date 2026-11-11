@@ -1,0 +1,27 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Microsoft YaHei"
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #333333
+  HeaderBackgroundColor #DCE6F1
+  FontSize 13
+}
+hide circle
+class "用户 User" as User {
+  - id : Integer
+  - username : String
+  - real_name : String
+  + set_password(raw)
+  + check_password(raw)
+}
+class "试剂 Reagent" as Reagent {
+  - id : Integer
+  - name : String
+  - quantity : Float
+  + expiry_state(warn_days)
+}
+User "1" -- "*" Reagent : 操作
+@enduml

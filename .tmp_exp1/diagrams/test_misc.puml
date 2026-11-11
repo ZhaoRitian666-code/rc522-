@@ -1,0 +1,26 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Microsoft YaHei"
+skinparam dpi 160
+skinparam shadowing false
+skinparam activity {
+  BackgroundColor #FFFFFF
+  BorderColor #333333
+  DiamondBackgroundColor #DCE6F1
+  FontSize 14
+}
+start
+:接收 card_uid、door_id;
+if (卡存在且状态正常？) then (否)
+  :reason = 卡未绑定/挂失/停用;
+else (是)
+  if (有有效授权？) then (否)
+    :reason = 无授权/未生效/过期/停用;
+  else (是)
+    :reason = null;
+  endif
+endif
+:构造记录 result=reason?DENIED:ALLOWED;
+:commit;
+stop
+@enduml

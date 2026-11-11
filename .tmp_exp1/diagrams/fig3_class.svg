@@ -1,0 +1,116 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2640" height="1820" viewBox="0 0 2640 1820">
+<rect width="2640" height="1820" fill="#FFFFFF"/>
+<defs><marker id="arrow" markerWidth="16" markerHeight="16" refX="14" refY="8" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L16,8 L0,16 z" fill="#333333"/></marker></defs>
+<style>text{font-family:"Microsoft YaHei","SimHei",sans-serif;fill:#111111}.title{font-weight:700;font-size:50px}.item{font-size:46px}.lbl{font-size:40px}.mult{font-size:42px;font-style:italic}.halo{paint-order:stroke;stroke:#FFFFFF;stroke-width:12px;stroke-linejoin:round}.note{font-size:38px;fill:#333333}</style>
+<rect x="80" y="54.0" width="720" height="754" rx="10" fill="#FFFFFF" stroke="#333333" stroke-width="2.5"/>
+<path d="M90,54.0 H790 Q800,54.0 800,64.0 V112.0 H80 V64.0 Q80,54.0 90,54.0 Z" fill="#DCE6F1" stroke="#333333" stroke-width="2.5"/>
+<text x="440.0" y="83.0" text-anchor="middle" dominant-baseline="middle" class="title">User 用户</text>
+<text x="102" y="171.76" class="item">- id : Integer</text>
+<text x="102" y="229.76" class="item">- username : String</text>
+<text x="102" y="287.76" class="item">- password_hash : String</text>
+<text x="102" y="345.76" class="item">- real_name : String</text>
+<text x="102" y="403.76" class="item">- student_no : String</text>
+<text x="102" y="461.76" class="item">- role : String</text>
+<text x="102" y="519.76" class="item">- status : String</text>
+<text x="102" y="577.76" class="item">- created_at : DateTime</text>
+<line x1="80" y1="606.0" x2="800" y2="606.0" stroke="#333333" stroke-width="2"/>
+<text x="102" y="665.76" class="item">+ set_password(raw)</text>
+<text x="102" y="723.76" class="item">+ check_password(raw)</text>
+<text x="102" y="781.76" class="item">+ has_role(*roles) : Boolean</text>
+<rect x="960" y="83.0" width="720" height="696" rx="10" fill="#FFFFFF" stroke="#333333" stroke-width="2.5"/>
+<path d="M970,83.0 H1670 Q1680,83.0 1680,93.0 V141.0 H960 V93.0 Q960,83.0 970,83.0 Z" fill="#DCE6F1" stroke="#333333" stroke-width="2.5"/>
+<text x="1320.0" y="112.0" text-anchor="middle" dominant-baseline="middle" class="title">DoorPermission 柜门授权</text>
+<text x="982" y="200.76" class="item">- user_id : Integer</text>
+<text x="982" y="258.76" class="item">- door_id : Integer</text>
+<text x="982" y="316.76" class="item">- perm_type : String</text>
+<text x="982" y="374.76" class="item">- valid_from : DateTime</text>
+<text x="982" y="432.76" class="item">- valid_to : DateTime</text>
+<text x="982" y="490.76" class="item">- verifier_id : Integer</text>
+<text x="982" y="548.76" class="item">- enabled : Boolean</text>
+<line x1="960" y1="577.0" x2="1680" y2="577.0" stroke="#333333" stroke-width="2"/>
+<text x="982" y="636.76" class="item">+ state : String</text>
+<text x="982" y="694.76" class="item">+ state_label : String</text>
+<text x="982" y="752.76" class="item">+ is_valid_now() : Boolean</text>
+<rect x="1840" y="227.0" width="720" height="406" rx="10" fill="#FFFFFF" stroke="#333333" stroke-width="2.5"/>
+<path d="M1850,227.0 H2550 Q2560,227.0 2560,237.0 V285.0 H1840 V237.0 Q1840,227.0 1850,227.0 Z" fill="#DCE6F1" stroke="#333333" stroke-width="2.5"/>
+<text x="2200.0" y="256.0" text-anchor="middle" dominant-baseline="middle" class="title">Door 柜门</text>
+<text x="1862" y="344.76" class="item">- device_id : Integer</text>
+<text x="1862" y="402.76" class="item">- door_no : Integer</text>
+<text x="1862" y="460.76" class="item">- label : String</text>
+<text x="1862" y="518.76" class="item">- lock_status : String</text>
+<line x1="1840" y1="547.0" x2="2560" y2="547.0" stroke="#333333" stroke-width="2"/>
+<text x="1862" y="606.76" class="item">+ display_name : String</text>
+<rect x="80" y="940" width="720" height="406" rx="10" fill="#FFFFFF" stroke="#333333" stroke-width="2.5"/>
+<path d="M90,940 H790 Q800,940 800,950 V998 H80 V950 Q80,940 90,940 Z" fill="#DCE6F1" stroke="#333333" stroke-width="2.5"/>
+<text x="440.0" y="969.0" text-anchor="middle" dominant-baseline="middle" class="title">Card RFID 卡</text>
+<text x="102" y="1057.76" class="item">- uid : String</text>
+<text x="102" y="1115.76" class="item">- user_id : Integer</text>
+<text x="102" y="1173.76" class="item">- status : String</text>
+<text x="102" y="1231.76" class="item">- bind_time : DateTime</text>
+<line x1="80" y1="1260" x2="800" y2="1260" stroke="#333333" stroke-width="2"/>
+<text x="102" y="1319.76" class="item">+ status_label : String</text>
+<rect x="960" y="940" width="720" height="736" rx="10" fill="#FFFFFF" stroke="#333333" stroke-width="2.5"/>
+<path d="M970,940 H1670 Q1680,940 1680,950 V998 H960 V950 Q960,940 970,940 Z" fill="#DCE6F1" stroke="#333333" stroke-width="2.5"/>
+<text x="1320.0" y="969.0" text-anchor="middle" dominant-baseline="middle" class="title">AccessRecord 存取记录</text>
+<text x="982" y="1057.76" class="item">- card_uid : String</text>
+<text x="982" y="1115.76" class="item">- user_id : Integer</text>
+<text x="982" y="1173.76" class="item">- door_id : Integer</text>
+<text x="982" y="1231.76" class="item">- reagent_id : Integer</text>
+<text x="982" y="1289.76" class="item">- op_type : String</text>
+<text x="982" y="1347.76" class="item">- quantity : Float</text>
+<text x="982" y="1405.76" class="item">- result : String</text>
+<text x="982" y="1463.76" class="item">- deny_reason : String</text>
+<text x="982" y="1521.76" class="item">- verify_user_id : Integer</text>
+<text x="982" y="1579.76" class="item">- event_time : DateTime</text>
+<text x="982" y="1637.76" class="item">- source : String</text>
+<rect x="1840" y="940" width="720" height="812" rx="10" fill="#FFFFFF" stroke="#333333" stroke-width="2.5"/>
+<path d="M1850,940 H2550 Q2560,940 2560,950 V998 H1840 V950 Q1840,940 1850,940 Z" fill="#DCE6F1" stroke="#333333" stroke-width="2.5"/>
+<text x="2200.0" y="969.0" text-anchor="middle" dominant-baseline="middle" class="title">Reagent 试剂</text>
+<text x="1862" y="1057.76" class="item">- name : String</text>
+<text x="1862" y="1115.76" class="item">- spec : String</text>
+<text x="1862" y="1173.76" class="item">- quantity : Float</text>
+<text x="1862" y="1231.76" class="item">- hazard_level : String</text>
+<text x="1862" y="1289.76" class="item">- location_door_id : Integer</text>
+<text x="1862" y="1347.76" class="item">- expiry_date : Date</text>
+<text x="1862" y="1405.76" class="item">- low_threshold : Float</text>
+<text x="1862" y="1463.76" class="item">- status : String</text>
+<line x1="1840" y1="1492" x2="2560" y2="1492" stroke="#333333" stroke-width="2"/>
+<text x="1862" y="1551.76" class="item">+ is_low_stock : Boolean</text>
+<text x="1862" y="1609.76" class="item">+ expiry_state(warn_days) : String</text>
+<text x="1862" y="1667.76" class="item">+ is_unavailable : Boolean</text>
+<text x="1862" y="1725.76" class="item">+ location_label : String</text>
+<line x1="440" y1="808.0" x2="440" y2="940" stroke="#333333" stroke-width="2.5" marker-end="url(#arrow)"/>
+<text x="462" y="884.0" text-anchor="start" class="lbl halo">绑定</text>
+<text x="422" y="846.0" text-anchor="end" class="mult halo">1</text>
+<text x="422" y="922" text-anchor="end" class="mult halo">*</text>
+<line x1="800" y1="420" x2="960" y2="420" stroke="#333333" stroke-width="2.5" marker-end="url(#arrow)"/>
+<text x="880.0" y="398" text-anchor="middle" class="lbl halo">被授权</text>
+<text x="820" y="468" text-anchor="start" class="mult halo">1</text>
+<text x="940" y="468" text-anchor="end" class="mult halo">*</text>
+<line x1="1680" y1="420" x2="1840" y2="420" stroke="#333333" stroke-width="2.5" marker-end="url(#arrow)"/>
+<text x="1760.0" y="398" text-anchor="middle" class="lbl halo">授权对象</text>
+<text x="1700" y="468" text-anchor="start" class="mult halo">1</text>
+<text x="1820" y="468" text-anchor="end" class="mult halo">*</text>
+<line x1="2200" y1="633.0" x2="2200" y2="940" stroke="#333333" stroke-width="2.5" marker-end="url(#arrow)"/>
+<text x="2222" y="796.5" text-anchor="start" class="lbl halo">存放</text>
+<text x="2182" y="671.0" text-anchor="end" class="mult halo">1</text>
+<text x="2182" y="922" text-anchor="end" class="mult halo">*</text>
+<line x1="1840" y1="1346.0" x2="1680" y2="1346.0" stroke="#333333" stroke-width="2.5" marker-end="url(#arrow)"/>
+<text x="1760.0" y="1324.0" text-anchor="middle" class="lbl halo">涉及试剂</text>
+<text x="1820" y="1394.0" text-anchor="end" class="mult halo">1</text>
+<text x="1700" y="1394.0" text-anchor="start" class="mult halo">*</text>
+<line x1="600" y1="808.0" x2="600" y2="880" stroke="#333333" stroke-width="2.5"/>
+<line x1="600" y1="880" x2="1060" y2="880" stroke="#333333" stroke-width="2.5"/>
+<line x1="1060" y1="880" x2="1060" y2="940" stroke="#333333" stroke-width="2.5" marker-end="url(#arrow)"/>
+<text x="830.0" y="858" text-anchor="middle" class="lbl halo">操作人</text>
+<text x="582" y="846.0" text-anchor="end" class="mult halo">1</text>
+<text x="1042" y="922" text-anchor="end" class="mult halo">*</text>
+<line x1="2300" y1="633.0" x2="2300" y2="900" stroke="#333333" stroke-width="2.5"/>
+<line x1="2300" y1="900" x2="2226" y2="900" stroke="#333333" stroke-width="2.5"/>
+<line x1="2174" y1="900" x2="1580" y2="900" stroke="#333333" stroke-width="2.5"/>
+<line x1="1580" y1="900" x2="1580" y2="940" stroke="#333333" stroke-width="2.5" marker-end="url(#arrow)"/>
+<text x="1940.0" y="878" text-anchor="middle" class="lbl halo">发生柜门</text>
+<text x="2282" y="671.0" text-anchor="end" class="mult halo">1</text>
+<text x="1562" y="922" text-anchor="end" class="mult halo">*</text>
+<text x="80" y="1780" text-anchor="start" class="note halo">注：Alert、Device、EnvRecord、OpLog 四个支撑类及其关联见表 4。</text>
+</svg>

@@ -1,0 +1,43 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Microsoft YaHei"
+skinparam dpi 200
+skinparam shadowing false
+skinparam sequence {
+  ArrowColor #333333
+  ArrowThickness 1.2
+  LifeLineBorderColor #666666
+  LifeLineBackgroundColor #FFFFFF
+  ParticipantBackgroundColor #DCE6F1
+  ParticipantBorderColor #333333
+  ParticipantFontSize 18
+  ActorFontSize 18
+  MessageFontSize 18
+  NoteFontSize 17
+  NoteBackgroundColor #FFF8E1
+  NoteBorderColor #999999
+}
+autonumber
+actor "教师 / 管理员" as U
+participant "接口层\nalerts.index / scan_now" as API
+participant "alert_service\nscan()" as SVC
+participant "试剂规则\n_scan_reagents" as R
+participant "开门 / 环境规则\n_scan_abnormal_doors / _scan_env" as A
+database "Alert 表\nSQLite" as DB
+
+U -> API : GET /alerts/ 或 POST /alerts/scan
+API -> SVC : scan()
+SVC -> R : 遍历试剂\n库存 / 临期 / 过期
+R -> DB : _recent_exists(type, target)
+DB --> R : 24h 内是否已存在
+R -> DB : _create(...)\n仅当不存在重复
+SVC -> A : 近 24h 拒绝记录\n疑似卡 / 连续 3 次被拒 / 最新环境
+A -> DB : 去重后 _create(...)
+SVC -> DB : commit()\n仅当新增数 > 0
+SVC --> API : counts {low_stock, expiring, ...}
+API --> U : 渲染列表 / flash 新增数量
+note bottom
+  扫描是幂等的：同一类型 + 同一对象在 24h 内只生成一条；
+  第二次扫描返回 total=0，不产生重复预警。
+end note
+@enduml

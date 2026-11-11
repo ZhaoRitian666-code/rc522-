@@ -1,0 +1,47 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Microsoft YaHei"
+skinparam dpi 200
+skinparam shadowing false
+skinparam sequence {
+  ArrowColor #333333
+  ArrowThickness 1.2
+  LifeLineBorderColor #666666
+  LifeLineBackgroundColor #FFFFFF
+  ParticipantBackgroundColor #DCE6F1
+  ParticipantBorderColor #333333
+  ParticipantFontSize 18
+  ActorFontSize 18
+  MessageFontSize 18
+  NoteFontSize 17
+  NoteBackgroundColor #FFF8E1
+  NoteBorderColor #999999
+}
+autonumber
+actor "页面 / 设备" as C
+participant "接口层\nterminal / records" as API
+participant "record_service\nrecord_event()" as SVC
+participant "卡 / 授权\nCard / DoorPermission" as P
+participant "试剂\nReagent" as R
+database "记录表\nAccessRecord" as DB
+
+C -> API : POST 刷卡事件\n{uid, door_id, reagent_id, quantity, verify_uid}
+API -> SVC : record_event(...)
+SVC -> P : check_card(uid)
+P --> SVC : card / 拒绝原因
+SVC -> P : _check_permission(user, door)
+P --> SVC : perm / state
+SVC -> P : _check_verifier(verify_uid, ...)\n仅 DUAL 授权
+P --> SVC : verifier / 拒绝原因
+SVC -> R : is_unavailable / 库存 < 数量\n仅指定试剂且出库
+R --> SVC : 可出库 / 拒绝原因
+SVC -> DB : INSERT 记录\nresult, deny_reason, verify_user_id
+DB --> SVC : record.id
+SVC --> API : (record, ok)
+API -> API : log_service.record(...)
+API --> C : JSON {ok, reason, record}
+note bottom
+  任一步失败：reason 置为该步拒绝原因，仍写入 DENIED 记录；
+  卡号格式、来源、数量等参数级错误抛 ServiceError，不产生记录。
+end note
+@enduml

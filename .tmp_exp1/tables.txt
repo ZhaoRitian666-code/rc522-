@@ -1,0 +1,52 @@
+============================== TABLE 0 rows 1 cols 4
+  r0c0 paras=1 tables=0 :: 学生学号
+  r0c1 paras=1 tables=0 :: 1024005198
+  r0c2 paras=1 tables=0 :: 实验课成绩
+  r0c3 paras=1 tables=0 :: 
+  ---
+============================== TABLE 1 rows 4 cols 6
+  r0c0 paras=1 tables=0 :: 实验项目名称
+  r0c1 paras=1 tables=0 :: 基于华为云的系统分析
+  r0c4 paras=1 tables=0 :: 实验成绩
+  r0c5 paras=1 tables=0 :: 
+  ---
+  r1c0 paras=1 tables=0 :: 实验者
+  r1c1 paras=1 tables=0 :: 赵文博
+  r1c2 paras=1 tables=0 :: 专业班级
+  r1c3 paras=1 tables=0 :: 计算机zy2402
+  r1c4 paras=1 tables=0 :: 组别
+  r1c5 paras=1 tables=0 :: 
+  ---
+  r2c0 paras=1 tables=0 :: 同组者
+  r2c1 paras=1 tables=0 :: 
+  r2c4 paras=1 tables=0 :: 实验日期
+  r2c5 paras=1 tables=0 ::   2026年  11月  5日
+  ---
+  r3c0 paras=42 tables=2 :: 实验内容描述（问题域描述） / 本次实验选题为高校实验室器材借用管理系统。目前实验室器材借用主要依靠纸质人工登记，存在四方面问题：一是库存数量不透明，学生无法提前获知器材能否借用；二是审批流程繁琐，借还均需线下填表签字；三是器材逾期难以追溯，催还缺少依据；四是借用数据无法统计，器材盘点工作量大。为解决上述问题，拟开发一
+  ---
+============================== TABLE 2 rows 1 cols 1
+  r0c0 paras=29 tables=2 :: 调试过程 / 实验步骤7：云平台应用（华为 CodeArts） / 1. 创建 Scrum 项目与成员权限：登录华为 CodeArts，新建 Scrum 项目，项目名称为“实验室器材借用管理系统”；在设置的成员与权限模块中，本人作为项目创建人自动拥有项目经理权限，确认角色权限分配。 / 【此处插入截图1：CodeArt
+  ---
+============================== TABLE 3 rows 4 cols 6
+  r0c0 paras=1 tables=0 :: 实验项目名称
+  r0c1 paras=1 tables=0 :: 系统的设计与实现
+  r0c4 paras=1 tables=0 :: 实验成绩
+  r0c5 paras=1 tables=0 :: 
+  ---
+  r1c0 paras=1 tables=0 :: 实验者
+  r1c1 paras=1 tables=0 :: 
+  r1c2 paras=1 tables=0 :: 专业班级
+  r1c3 paras=1 tables=0 :: 
+  r1c4 paras=1 tables=0 :: 组别
+  r1c5 paras=1 tables=0 :: 
+  ---
+  r2c0 paras=1 tables=0 :: 同组者
+  r2c1 paras=1 tables=0 :: 
+  r2c4 paras=1 tables=0 :: 实验日期
+  r2c5 paras=1 tables=0 ::   年  月  日
+  ---
+  r3c0 paras=39 tables=0 :: 第一部分：实验分析与设计（可加页） / 实验内容描述（问题域描述） /  /  /  /  /  /  /  /  /  /  /  / 实验基本原理与设计（包括实验方案设计，实验手段的确定，试验步骤等，用硬件逻辑或者算法描述） /  /  /  /  /  /  /  /  /  /  /  /  /  /  /  
+  ---
+============================== TABLE 4 rows 1 cols 1
+  r0c0 paras=35 tables=0 :: 第二部分：实验调试与结果分析（可加页） / 调试过程（包括调试方法描述、实验数据记录，实验现象记录，实验过程发现的问题等） / 包括系统结构图、1-2核心功能（用例）的详细设计以及至少2个单元测试用例，可附加页，正文中删去此行。 /  /  /  /  /  /  /  /  /  /  /  /  /  /  /  
+  ---

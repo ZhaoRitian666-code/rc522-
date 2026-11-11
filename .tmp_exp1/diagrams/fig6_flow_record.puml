@@ -1,0 +1,53 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Microsoft YaHei"
+skinparam dpi 200
+skinparam shadowing false
+skinparam activity {
+  BackgroundColor #FFFFFF
+  BorderColor #333333
+  DiamondBackgroundColor #DCE6F1
+  DiamondBorderColor #333333
+  FontSize 18
+  ArrowColor #333333
+}
+start
+:入参校验\n非法则抛 ServiceError\n不写记录;
+:check_card(uid);
+if (卡有效?) then (否)
+  :reason = 卡状态原因;
+else (是)
+  if (柜门存在?) then (否)
+    :reason = 柜门原因;
+  else (是)
+    :_check_permission(user, door);
+    if (授权有效?) then (否)
+      :reason = 授权状态原因;
+    else (是)
+      if (perm_type == DUAL?) then (是)
+        :_check_verifier(verify_uid, ...);
+        if (核验人有效?) then (否)
+          :reason = 核验失败原因;
+        else (是)
+        endif
+      else (否)
+      endif
+      if (已指定试剂?) then (是)
+        if (取用且试剂不可用?) then (是)
+          :reason = 试剂停用 / 过期;
+        else (否)
+          if (取用且库存不足?) then (是)
+            :reason = 库存不足;
+          else (是)
+          endif
+        endif
+      else (否)
+      endif
+    endif
+  endif
+endif
+:构造 AccessRecord\nresult = reason ? DENIED : ALLOWED\n保留 card_uid、deny_reason、verify_user_id;
+:db.session.add(record) + commit();
+:返回 (record, reason is None);
+stop
+@enduml
