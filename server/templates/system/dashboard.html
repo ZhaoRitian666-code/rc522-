@@ -1,0 +1,258 @@
+{% extends "base.html" %}
+
+{% block title %}数据仪表盘 · 实验室智能试剂存取终端{% endblock %}
+
+{% block content %}
+
+<!-- 标题 -->
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+  <div>
+    <h4 class="mb-1"><i class="bi bi-speedometer2 text-secondary me-1"></i>数据仪表盘</h4>
+    <p class="text-muted small mb-0">
+      人员 · 柜门 · 试剂 · 时间四方数据实时汇总，统计范围为最近 {{ days }} 天
+    </p>
+  </div>
+  <div class="d-flex gap-2">
+    <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('system.devices') }}">
+      <i class="bi bi-hdd-network me-1"></i>设备监控
+    </a>
+    {% if current_user.role == Role.ADMIN %}
+    <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('system.logs') }}">
+      <i class="bi bi-journal-text me-1"></i>操作日志
+    </a>
+    {% endif %}
+  </div>
+</div>
+
+<!-- 统计卡片 -->
+<div class="row g-2 mb-3">
+  {% set tiles = [
+    ('用户总数', stats.users_total,      'bi-people-fill',            'primary'),
+    ('试剂种类', stats.reagents_total,   'bi-eyedropper',             'success'),
+    ('今日存取', stats.records_today,     'bi-clipboard-data',         'info'),
+    ('今日拒绝', stats.records_denied_today, 'bi-shield-x',            'danger'),
+    ('待处理预警', stats.alerts_pending,  'bi-exclamation-triangle',   'warning'),
+    ('在线设备', stats.devices_online ~ ' / ' ~ stats.devices_total, 'bi-hdd-network', 'secondary')
+  ] %}
+  {% for label, value, icon, color in tiles %}
+  <div class="col-6 col-md-4 col-xl-2">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-body py-3 d-flex justify-content-between align-items-center">
+        <div>
+          <div class="text-muted small">{{ label }}</div>
+          <div class="fs-4 fw-semibold text-{{ color }}-emphasis">{{ value }}</div>
+        </div>
+        <i class="bi {{ icon }} fs-3 text-{{ color }}-emphasis opacity-50"></i>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+
+<!-- 图表：存取趋势 + 结果占比 -->
+<div class="row g-3 mb-3">
+  <div class="col-12 col-lg-8">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-header bg-white fw-semibold">
+        <i class="bi bi-graph-up me-1"></i>存取趋势（最近 {{ days }} 天）
+      </div>
+      <div class="card-body">
+        <div id="trendChart" style="height:300px;"></div>
+      </div>
+    </div>
+  </div>
+  <div class="col-12 col-lg-4">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-header bg-white fw-semibold">
+        <i class="bi bi-pie-chart me-1"></i>存取结果占比
+      </div>
+      <div class="card-body">
+        <div id="resultChart" style="height:300px;"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 图表：柜门使用 TOP5 + 试剂危险等级 -->
+<div class="row g-3 mb-3">
+  <div class="col-12 col-lg-6">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-header bg-white fw-semibold">
+        <i class="bi bi-door-open me-1"></i>柜门使用 TOP5（最近 {{ days }} 天）
+      </div>
+      <div class="card-body">
+        <div id="doorChart" style="height:280px;"></div>
+      </div>
+    </div>
+  </div>
+  <div class="col-12 col-lg-6">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-header bg-white fw-semibold">
+        <i class="bi bi-exclamation-diamond me-1"></i>试剂危险等级分布
+      </div>
+      <div class="card-body">
+        <div id="hazardChart" style="height:280px;"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 最近预警 + 最近记录 -->
+<div class="row g-3">
+  <div class="col-12 col-lg-6">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-header bg-white fw-semibold d-flex justify-content-between">
+        <span><i class="bi bi-bell me-1"></i>最近预警</span>
+        <a class="small" href="{{ url_for('alerts.index') }}">全部</a>
+      </div>
+      <div class="list-group list-group-flush">
+        {% for alert in recent_alerts %}
+        <a class="list-group-item list-group-item-action py-2"
+           href="{{ url_for('alerts.detail', alert_id=alert.id) }}">
+          <div class="d-flex justify-content-between align-items-start">
+            <div class="me-2">
+              <span class="badge bg-{{ {'danger':'danger','warning':'warning','info':'info'}.get(alert.level, 'secondary') }} me-1">
+                {{ alert.level_label }}
+              </span>
+              <span class="small">{{ alert.message }}</span>
+            </div>
+            <span class="text-muted small text-nowrap">
+              {{ alert.created_at.strftime('%m-%d %H:%M') }}
+            </span>
+          </div>
+        </a>
+        {% else %}
+        <div class="list-group-item text-center text-muted small py-4">暂无预警</div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 col-lg-6">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-header bg-white fw-semibold d-flex justify-content-between">
+        <span><i class="bi bi-clock-history me-1"></i>最近存取记录</span>
+        <a class="small" href="{{ url_for('records.index') }}">全部</a>
+      </div>
+      <div class="list-group list-group-flush">
+        {% for record in recent_records %}
+        <a class="list-group-item list-group-item-action py-2"
+           href="{{ url_for('records.detail', record_id=record.id) }}">
+          <div class="d-flex justify-content-between align-items-start">
+            <div class="me-2 small">
+              <span class="fw-semibold">{{ record.user.real_name if record.user else '未知卡' }}</span>
+              在 {{ record.door.display_name if record.door else '—' }}
+              {{ record.op_type_label }}
+              {{ record.reagent.name if record.reagent else '—' }}
+              {% if record.result == RecordResult.ALLOWED %}
+              <span class="badge bg-success-subtle text-success-emphasis">允许</span>
+              {% else %}
+              <span class="badge bg-danger-subtle text-danger-emphasis">拒绝</span>
+              {% endif %}
+            </div>
+            <span class="text-muted small text-nowrap">
+              {{ record.event_time.strftime('%m-%d %H:%M') }}
+            </span>
+          </div>
+        </a>
+        {% else %}
+        <div class="list-group-item text-center text-muted small py-4">暂无记录</div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function () {
+  const AXIS_LABEL = { color: '#898781', fontSize: 11 };
+  const AXIS_LINE = { lineStyle: { color: '#c3c2b7' } };
+  const SPLIT_LINE = { lineStyle: { color: '#e1e0d9', type: 'dashed' } };
+  const charts = [];
+
+  function emptyText(message) {
+    return {
+      type: 'text', left: 'center', top: 'middle',
+      style: { text: message, fill: '#898781', fontSize: 13 }
+    };
+  }
+
+  function mount(id, option) {
+    const chart = echarts.init(document.getElementById(id));
+    chart.setOption(option);
+    charts.push(chart);
+  }
+
+  function barOption(labels, values, color) {
+    const hasData = values.some(v => v > 0);
+    return {
+      color: [color],
+      tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } },
+      grid: { left: 8, right: 36, top: 8, bottom: 4, containLabel: true },
+      xAxis: { type: 'value', minInterval: 1, axisLabel: AXIS_LABEL,
+               axisLine: AXIS_LINE, splitLine: SPLIT_LINE },
+      yAxis: { type: 'category', data: labels, inverse: true,
+               axisLabel: { color: '#52514e' }, axisTick: { show: false },
+               axisLine: AXIS_LINE },
+      series: [{
+        type: 'bar', barWidth: 14, data: values,
+        itemStyle: { borderRadius: [0, 4, 4, 0] },
+        label: { show: true, position: 'right', color: '#52514e' }
+      }],
+      graphic: hasData ? [] : [emptyText('暂无数据')]
+    };
+  }
+
+  // ---- 存取趋势 ----
+  const trend = {{ trend | tojson }};
+  const trendHasData = trend.allowed.concat(trend.denied).some(v => v > 0);
+  mount('trendChart', {
+    color: ['#2a78d6', '#eb6834'],
+    tooltip: { trigger: 'axis', axisPointer: { type: 'line' } },
+    legend: { data: ['允许', '拒绝'], top: 0, textStyle: { color: '#52514e' } },
+    grid: { left: 8, right: 16, top: 40, bottom: 4, containLabel: true },
+    xAxis: { type: 'category', boundaryGap: false, data: trend.labels,
+             axisLabel: AXIS_LABEL, axisLine: AXIS_LINE, axisTick: { show: false } },
+    yAxis: { type: 'value', minInterval: 1, axisLabel: AXIS_LABEL,
+             splitLine: SPLIT_LINE },
+    series: [
+      { name: '允许', type: 'line', smooth: true, data: trend.allowed,
+        symbolSize: 8, lineStyle: { width: 2 } },
+      { name: '拒绝', type: 'line', smooth: true, data: trend.denied,
+        symbolSize: 8, lineStyle: { width: 2 } }
+    ],
+    graphic: trendHasData ? [] : [emptyText('暂无数据')]
+  });
+
+  // ---- 存取结果占比 ----
+  const resultPie = {{ result_pie | tojson }};
+  const resultTotal = resultPie.reduce((sum, item) => sum + item.value, 0);
+  mount('resultChart', {
+    color: ['#2a78d6', '#eb6834'],
+    tooltip: { trigger: 'item', formatter: '{b}：{c} 次（{d}%）' },
+    legend: { bottom: 0, textStyle: { color: '#52514e' } },
+    series: [{
+      type: 'pie', radius: ['46%', '68%'], center: ['50%', '44%'],
+      itemStyle: { borderColor: '#ffffff', borderWidth: 2 },
+      label: { formatter: '{b}\n{d}%', color: '#52514e' },
+      data: resultPie
+    }],
+    graphic: resultTotal ? [] : [emptyText('暂无数据')]
+  });
+
+  // ---- 柜门使用 TOP5 ----
+  mount('doorChart', barOption({{ top_doors.labels | tojson }},
+                               {{ top_doors.counts | tojson }}, '#2a78d6'));
+
+  // ---- 试剂危险等级分布 ----
+  const hazard = {{ hazard_pie | tojson }};
+  mount('hazardChart', barOption(hazard.map(item => item.name),
+                                 hazard.map(item => item.value), '#1baf7a'));
+
+  window.addEventListener('resize', () => charts.forEach(c => c.resize()));
+})();
+</script>
+{% endblock %}

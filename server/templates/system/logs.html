@@ -1,0 +1,156 @@
+{% extends "base.html" %}
+
+{% block title %}操作日志 · 实验室智能试剂存取终端{% endblock %}
+
+{% block content %}
+
+<!-- 标题 -->
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+  <div>
+    <h4 class="mb-1"><i class="bi bi-journal-text text-secondary me-1"></i>操作日志</h4>
+    <p class="text-muted small mb-0">
+      关键业务操作全程留痕，可按人员、动作、时间检索，满足安全审计要求
+    </p>
+  </div>
+  <div class="d-flex gap-2">
+    <a class="btn btn-sm btn-outline-secondary"
+       href="{{ url_for('system.export_logs', q=q, action=action, operator_id=operator_id, date_from=date_from, date_to=date_to) }}">
+      <i class="bi bi-download me-1"></i>导出当前筛选
+    </a>
+    <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('system.dashboard') }}">
+      <i class="bi bi-speedometer2 me-1"></i>数据仪表盘
+    </a>
+  </div>
+</div>
+
+<!-- 筛选 -->
+<div class="card border-0 shadow-sm mb-3">
+  <div class="card-body py-3">
+    <form class="row g-2 align-items-end" method="get">
+      <div class="col-12 col-md-3">
+        <label class="form-label small text-muted mb-1">关键字</label>
+        <input class="form-control form-control-sm" name="q" value="{{ q }}"
+               placeholder="动作 / 详情 / 人员 / IP">
+      </div>
+      <div class="col-6 col-md-2">
+        <label class="form-label small text-muted mb-1">动作</label>
+        <select class="form-select form-select-sm" name="action">
+          <option value="">全部</option>
+          {% for item in action_choices %}
+          <option value="{{ item }}" {{ 'selected' if action == item }}>{{ item }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-6 col-md-2">
+        <label class="form-label small text-muted mb-1">操作人</label>
+        <select class="form-select form-select-sm" name="operator_id">
+          <option value="">全部</option>
+          {% for user in operators %}
+          <option value="{{ user.id }}" {{ 'selected' if operator_id == user.id }}>
+            {{ user.real_name }}
+          </option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-6 col-md-2">
+        <label class="form-label small text-muted mb-1">开始日期</label>
+        <input class="form-control form-control-sm" type="date" name="date_from"
+               value="{{ date_from }}">
+      </div>
+      <div class="col-6 col-md-2">
+        <label class="form-label small text-muted mb-1">结束日期</label>
+        <input class="form-control form-control-sm" type="date" name="date_to"
+               value="{{ date_to }}">
+      </div>
+      <div class="col-12 col-md-1 d-flex gap-1">
+        <button class="btn btn-sm btn-secondary w-100" type="submit" title="查询">
+          <i class="bi bi-search"></i>
+        </button>
+        <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('system.logs') }}" title="重置">
+          <i class="bi bi-arrow-clockwise"></i>
+        </a>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- 日志列表 -->
+<div class="card border-0 shadow-sm">
+  <div class="table-responsive">
+    <table class="table table-hover mb-0 align-middle">
+      <thead class="table-light">
+        <tr>
+          <th>时间</th>
+          <th>操作人</th>
+          <th>动作</th>
+          <th>详情</th>
+          <th>IP</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for log in page.items %}
+        <tr>
+          <td class="small text-muted text-nowrap">
+            {{ log.created_at.strftime('%Y-%m-%d %H:%M:%S') }}
+          </td>
+          <td class="text-nowrap">
+            {% if log.operator %}
+            <span class="fw-semibold">{{ log.operator.real_name }}</span>
+            <span class="badge bg-light text-secondary ms-1">{{ log.operator.role_label }}</span>
+            {% else %}
+            <span class="text-muted">系统</span>
+            {% endif %}
+          </td>
+          <td>
+            <span class="badge bg-secondary-subtle text-secondary-emphasis text-nowrap">
+              {{ log.action }}
+            </span>
+          </td>
+          <td class="small">
+            {{ log.detail or '—' }}
+            {% if log.target_type %}
+            <span class="text-muted">（{{ log.target_type }} #{{ log.target_id }}）</span>
+            {% endif %}
+          </td>
+          <td class="small text-muted font-monospace">{{ log.ip or '—' }}</td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="5" class="text-center text-muted py-5">
+            <i class="bi bi-journal-text d-block fs-3 mb-2"></i>当前筛选条件下没有操作日志
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {% if page.pages > 1 %}
+  <div class="card-footer bg-white py-3">
+    <nav>
+      <ul class="pagination pagination-sm justify-content-center mb-0">
+        <li class="page-item {{ 'disabled' if not page.has_prev }}">
+          <a class="page-link"
+             href="{{ url_for('system.logs', page=page.prev_num or 1, q=q, action=action, operator_id=operator_id, date_from=date_from, date_to=date_to) }}">上一页</a>
+        </li>
+        {% for p in page.iter_pages(left_edge=1, left_current=2, right_current=2, right_edge=1) %}
+          {% if p %}
+          <li class="page-item {{ 'active' if p == page.page }}">
+            <a class="page-link"
+               href="{{ url_for('system.logs', page=p, q=q, action=action, operator_id=operator_id, date_from=date_from, date_to=date_to) }}">{{ p }}</a>
+          </li>
+          {% else %}
+          <li class="page-item disabled"><span class="page-link">…</span></li>
+          {% endif %}
+        {% endfor %}
+        <li class="page-item {{ 'disabled' if not page.has_next }}">
+          <a class="page-link"
+             href="{{ url_for('system.logs', page=page.next_num or page.page, q=q, action=action, operator_id=operator_id, date_from=date_from, date_to=date_to) }}">下一页</a>
+        </li>
+      </ul>
+    </nav>
+  </div>
+  {% endif %}
+</div>
+
+{% endblock %}

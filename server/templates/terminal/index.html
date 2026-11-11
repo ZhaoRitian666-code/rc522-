@@ -1,0 +1,863 @@
+{% extends "base.html" %}
+
+{% block title %}模拟终端 · 实验室智能试剂存取终端{% endblock %}
+
+{% block content %}
+
+<!-- 标题 -->
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+  <div>
+    <h4 class="mb-1"><i class="bi bi-terminal-fill text-primary me-1"></i>模拟终端</h4>
+    <p class="text-muted small mb-0">
+      用网页模拟柜体终端：刷卡 → 鉴权 → 开锁 → 留痕，与硬件上报共用同一业务入口
+    </p>
+  </div>
+  <div class="d-flex gap-2">
+    <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('records.index') }}">
+      <i class="bi bi-clipboard-data me-1"></i>存取记录
+    </a>
+    {% if device %}
+    <a class="btn btn-sm btn-outline-secondary"
+       href="{{ url_for('system.device_detail', device_id=device.id) }}">
+      <i class="bi bi-hdd-network me-1"></i>设备监控
+    </a>
+    {% endif %}
+  </div>
+</div>
+
+<div class="row g-3">
+
+  <!-- 左侧：终端外壳 -->
+  <div class="col-12 col-xl-8">
+    <div class="terminal-shell">
+      <div class="terminal-topbar">
+        <div class="d-flex align-items-center gap-2 flex-wrap">
+          <span class="terminal-led {{ 'led-on' if online else 'led-off' }}"></span>
+          <span class="fw-semibold">{{ device.name if device else '未注册设备' }}</span>
+          <span class="text-white-50 small">{{ device.device_no if device else '' }}</span>
+          <span class="badge bg-light text-dark" id="deviceStatus">{{ '在线' if online else '离线' }}</span>
+        </div>
+        <div class="text-white-50 small">
+          <i class="bi bi-clock me-1"></i><span id="terminalClock">—</span>
+        </div>
+      </div>
+
+      <div class="terminal-body">
+
+        <!-- 第一步：刷卡 -->
+        <div class="terminal-step">
+          <div class="step-title">
+            <span class="step-no">1</span>刷卡识别
+            <span class="text-muted small fw-normal ms-auto">预检不产生记录</span>
+          </div>
+          <div class="row g-2 align-items-center">
+            <div class="col-auto">
+              <div class="terminal-card-icon">
+                <i class="bi bi-credit-card-2-front"></i>
+              </div>
+            </div>
+            <div class="col">
+              <div class="input-group">
+                <input type="text" class="form-control" id="uidInput"
+                       placeholder="请刷校园卡，或输入 8~20 位十六进制卡号"
+                       autocomplete="off" spellcheck="false">
+                <button class="btn btn-primary" type="button" id="scanBtn">
+                  <i class="bi bi-credit-card-2-front me-1"></i>读取卡片
+                </button>
+              </div>
+              <div class="d-flex flex-wrap gap-1 mt-2">
+                {% for card in demo_cards %}
+                <button type="button"
+                        class="btn btn-sm demo-card-chip {% if card.status == 'lost' %}text-danger{% elif card.status == 'unknown' %}text-secondary{% else %}text-body{% endif %}"
+                        data-uid="{{ card.uid }}" title="{{ card.hint }}">
+                  <i class="bi bi-credit-card me-1"></i>{{ card.name }}
+                  <code class="ms-1">{{ card.uid }}</code>
+                  {% if card.status == 'lost' %}
+                  <span class="badge bg-danger-subtle text-danger-emphasis ms-1">挂失</span>
+                  {% elif card.status == 'unknown' %}
+                  <span class="badge bg-secondary-subtle text-secondary-emphasis ms-1">未登记</span>
+                  {% else %}
+                  <span class="badge bg-success-subtle text-success-emphasis ms-1">{{ card.role_label }}</span>
+                  {% endif %}
+                </button>
+                {% endfor %}
+              </div>
+            </div>
+          </div>
+          <div id="scanResult" class="mt-3"></div>
+        </div>
+
+        <!-- 第二步：选门 -->
+        <div class="terminal-step">
+          <div class="step-title">
+            <span class="step-no">2</span>选择柜门
+            <span class="text-muted small fw-normal ms-auto" id="doorHint">
+              刷卡后显示授权状态，点击柜门选择
+            </span>
+          </div>
+          <div class="door-grid" id="doorGrid">
+            {% for door in doors %}
+            <button type="button" class="door-tile"
+                    data-door-id="{{ door.id }}" data-door-no="{{ door.door_no }}">
+              <i class="bi bi-door-closed door-icon"></i>
+              <span class="door-no">{{ door.door_no }} 号</span>
+              <span class="door-name">{{ door.label }}</span>
+              <span class="door-badge"></span>
+            </button>
+            {% endfor %}
+          </div>
+        </div>
+
+        <!-- 第三步：开锁登记 -->
+        <div class="terminal-step mb-0">
+          <div class="step-title">
+            <span class="step-no">3</span>开锁登记
+            <span class="text-muted small fw-normal ms-auto">允许 / 拒绝都会写入存取记录</span>
+          </div>
+
+          <div class="op-panel op-disabled" id="opPanel">
+            <div class="small text-muted mb-2" id="opNotice">请先刷卡并选择柜门</div>
+
+            <div class="row g-2 align-items-end">
+              <div class="col-12 col-md-5">
+                <label class="form-label small mb-1" for="reagentSelect">试剂</label>
+                <select class="form-select form-select-sm" id="reagentSelect">
+                  <option value="">不指定试剂</option>
+                </select>
+              </div>
+              <div class="col-6 col-md-3">
+                <label class="form-label small mb-1 d-block">操作</label>
+                <div class="btn-group btn-group-sm w-100" role="group">
+                  <input type="radio" class="btn-check" name="opType" id="opOut"
+                         value="out" checked>
+                  <label class="btn btn-outline-primary" for="opOut">取用</label>
+                  <input type="radio" class="btn-check" name="opType" id="opIn"
+                         value="in">
+                  <label class="btn btn-outline-primary" for="opIn">归还</label>
+                </div>
+              </div>
+              <div class="col-6 col-md-2">
+                <label class="form-label small mb-1" for="quantityInput">数量</label>
+                <input type="number" class="form-control form-control-sm"
+                       id="quantityInput" min="0.01" step="0.01" value="1">
+              </div>
+              <div class="col-12 col-md-2">
+                <button type="button" class="btn btn-primary btn-sm w-100" id="operateBtn">
+                  <i class="bi bi-unlock me-1"></i>开锁并记录
+                </button>
+              </div>
+            </div>
+
+            <div class="row g-2 align-items-end mt-1 d-none" id="verifierWrap">
+              <div class="col-12 col-md-5">
+                <label class="form-label small mb-1" for="verifierSelect">
+                  核验人（该柜门为双人核验）
+                </label>
+                <select class="form-select form-select-sm" id="verifierSelect"></select>
+              </div>
+              <div class="col-12 col-md-7">
+                <div class="small text-warning-emphasis">
+                  <i class="bi bi-info-circle me-1"></i>
+                  双人核验柜门必须由另一名有有效授权的人员刷卡确认
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div id="opResult" class="mt-3"></div>
+        </div>
+
+      </div>
+
+      <div class="terminal-footer">
+        <i class="bi bi-shield-check me-1"></i>
+        演示数据真实写入数据库，可在「存取记录」中按来源“模拟终端”查询
+      </div>
+    </div>
+  </div>
+
+  <!-- 右侧：演示场景 / 环境上报 / 最近记录 -->
+  <div class="col-12 col-xl-4">
+
+    <!-- 一键演示场景 -->
+    <div class="card border-0 shadow-sm">
+      <div class="card-header bg-white fw-semibold">
+        <i class="bi bi-magic me-1"></i>一键演示场景
+      </div>
+      <div class="list-group list-group-flush" id="scenarioList">
+        {% for scenario in scenarios %}
+        <button type="button"
+                class="list-group-item list-group-item-action py-2 scenario-item"
+                data-index="{{ loop.index0 }}">
+          <div class="d-flex align-items-start gap-2">
+            <i class="bi {{ scenario.icon }} fs-5 text-primary mt-1"></i>
+            <div class="flex-grow-1">
+              <div class="d-flex justify-content-between align-items-center gap-2">
+                <span class="fw-semibold small">{{ scenario.title }}</span>
+                {% if scenario.expect == 'allowed' %}
+                <span class="badge bg-success-subtle text-success-emphasis">{{ scenario.expect_label }}</span>
+                {% else %}
+                <span class="badge bg-danger-subtle text-danger-emphasis">{{ scenario.expect_label }}</span>
+                {% endif %}
+              </div>
+              <div class="text-muted small">{{ scenario.desc }}</div>
+            </div>
+          </div>
+        </button>
+        {% else %}
+        <div class="list-group-item text-center text-muted small py-4">
+          暂无演示场景，请先执行 python init_db.py 灌入演示数据
+        </div>
+        {% endfor %}
+      </div>
+      <div class="card-footer bg-white small text-muted">
+        <i class="bi bi-lightning-charge me-1"></i>点击场景会自动完成刷卡、选门、开锁三步
+      </div>
+    </div>
+
+    <!-- 环境上报 -->
+    <div class="card border-0 shadow-sm mt-3">
+      <div class="card-header bg-white fw-semibold d-flex justify-content-between align-items-center">
+        <span><i class="bi bi-thermometer-half me-1"></i>环境上报</span>
+        <span class="badge bg-light text-dark" id="envDevice">
+          {{ device.device_no if device else '—' }}
+        </span>
+      </div>
+      <div class="card-body py-3">
+        <div class="row g-2 text-center mb-3">
+          <div class="col-6">
+            <div class="env-tile">
+              <div class="small text-muted">温度</div>
+              <div class="fs-5 fw-semibold" id="envTemp">
+                {% if latest_env and latest_env.temperature is not none %}
+                {{ '%g' | format(latest_env.temperature) }}
+                {% else %}—{% endif %}
+                <span class="fs-6 text-muted">℃</span>
+              </div>
+            </div>
+          </div>
+          <div class="col-6">
+            <div class="env-tile">
+              <div class="small text-muted">湿度</div>
+              <div class="fs-5 fw-semibold" id="envHumi">
+                {% if latest_env and latest_env.humidity is not none %}
+                {{ '%g' | format(latest_env.humidity) }}
+                {% else %}—{% endif %}
+                <span class="fs-6 text-muted">%</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <form id="envForm">
+          <div class="row g-2">
+            <div class="col-6">
+              <label class="form-label small mb-1" for="tempInput">温度（℃）</label>
+              <input type="number" class="form-control form-control-sm" id="tempInput"
+                     step="0.1" min="-50" max="100"
+                     value="{{ latest_env.temperature if latest_env and latest_env.temperature is not none else 24.6 }}">
+            </div>
+            <div class="col-6">
+              <label class="form-label small mb-1" for="humiInput">湿度（%）</label>
+              <input type="number" class="form-control form-control-sm" id="humiInput"
+                     step="0.1" min="0" max="100"
+                     value="{{ latest_env.humidity if latest_env and latest_env.humidity is not none else 56.0 }}">
+            </div>
+          </div>
+          <button type="submit" class="btn btn-outline-primary btn-sm w-100 mt-2" id="envBtn">
+            <i class="bi bi-upload me-1"></i>上报环境数据
+          </button>
+        </form>
+        <div id="envResult" class="small mt-2"></div>
+        <div class="small text-muted mt-2">
+          阈值 {{ config.ENV_TEMP_MIN }}~{{ config.ENV_TEMP_MAX }}℃ /
+          {{ config.ENV_HUMIDITY_MIN }}~{{ config.ENV_HUMIDITY_MAX }}%；
+          异常数据会在「预警管理 → 立即巡检」时生成预警
+        </div>
+      </div>
+    </div>
+
+    <!-- 最近模拟记录 -->
+    <div class="card border-0 shadow-sm mt-3">
+      <div class="card-header bg-white fw-semibold d-flex justify-content-between">
+        <span><i class="bi bi-clock-history me-1"></i>最近模拟记录</span>
+        <a class="small" href="{{ url_for('records.index', source='sim') }}">全部</a>
+      </div>
+      <div class="list-group list-group-flush" id="recentList">
+        {% for record in recent_records %}
+        <a class="list-group-item list-group-item-action py-2"
+           href="{{ url_for('records.detail', record_id=record.id) }}">
+          <div class="d-flex justify-content-between gap-2">
+            <div class="small">
+              {% if record.result == RecordResult.ALLOWED %}
+              <span class="badge bg-success-subtle text-success-emphasis">允许</span>
+              {% else %}
+              <span class="badge bg-danger-subtle text-danger-emphasis">拒绝</span>
+              {% endif %}
+              <span class="fw-semibold">{{ record.user.real_name if record.user else '未知卡' }}</span>
+              · {{ record.door.display_name if record.door else '—' }}
+              {% if record.reagent %}· {{ record.reagent.name }}{% endif %}
+            </div>
+            <span class="text-muted small text-nowrap">
+              {{ record.event_time.strftime('%m-%d %H:%M') }}
+            </span>
+          </div>
+          {% if record.deny_reason %}
+          <div class="small text-danger mt-1">{{ record.deny_reason }}</div>
+          {% endif %}
+        </a>
+        {% else %}
+        <div class="list-group-item text-center text-muted small py-4" id="recentEmpty">
+          暂无模拟终端记录
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+  </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function () {
+  "use strict";
+
+  const DOORS = {{ doors | tojson }};
+  const SCENARIOS = {{ scenarios | tojson }};
+
+  const doorMap = {};
+  DOORS.forEach(function (door) { doorMap[door.id] = door; });
+
+  const uidInput = document.getElementById("uidInput");
+  const scanBtn = document.getElementById("scanBtn");
+  const scanResult = document.getElementById("scanResult");
+  const doorGrid = document.getElementById("doorGrid");
+  const doorHint = document.getElementById("doorHint");
+  const opPanel = document.getElementById("opPanel");
+  const opNotice = document.getElementById("opNotice");
+  const reagentSelect = document.getElementById("reagentSelect");
+  const quantityInput = document.getElementById("quantityInput");
+  const verifierWrap = document.getElementById("verifierWrap");
+  const verifierSelect = document.getElementById("verifierSelect");
+  const operateBtn = document.getElementById("operateBtn");
+  const opResult = document.getElementById("opResult");
+  const recentList = document.getElementById("recentList");
+  const envForm = document.getElementById("envForm");
+  const envBtn = document.getElementById("envBtn");
+  const envResult = document.getElementById("envResult");
+
+  const state = {
+    uid: "",
+    scanned: null,
+    doorId: null,
+    permission: null,
+    busy: false
+  };
+
+  // ---------- 工具 ----------
+  function esc(value) {
+    const div = document.createElement("div");
+    div.textContent = value === null || value === undefined ? "" : String(value);
+    return div.innerHTML;
+  }
+
+  function formatQty(value) {
+    if (value === null || value === undefined || value === "") return "0";
+    const number = Number(value);
+    if (!isFinite(number)) return String(value);
+    return Number.isInteger(number) ? String(number) : String(Math.round(number * 100) / 100);
+  }
+
+  function sleep(ms) {
+    return new Promise(function (resolve) { setTimeout(resolve, ms); });
+  }
+
+  async function apiPost(url, body) {
+    const response = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body || {})
+    });
+    let data = {};
+    try {
+      data = await response.json();
+    } catch (error) {
+      data = {};
+    }
+    if (!response.ok && !data.error) {
+      data.error = "请求失败（HTTP " + response.status + "）";
+    }
+    return { status: response.status, data: data };
+  }
+
+  // ---------- 顶部时钟 ----------
+  function tick() {
+    const now = new Date();
+    const pad = function (n) { return String(n).padStart(2, "0"); };
+    const text = now.getFullYear() + "-" + pad(now.getMonth() + 1) + "-" +
+      pad(now.getDate()) + " " + pad(now.getHours()) + ":" +
+      pad(now.getMinutes()) + ":" + pad(now.getSeconds());
+    document.getElementById("terminalClock").textContent = text;
+  }
+  tick();
+  setInterval(tick, 1000);
+
+  // ---------- 第一步：刷卡 ----------
+  function renderScanResult() {
+    const scan = state.scanned;
+    if (!scan) {
+      scanResult.innerHTML = "";
+      return;
+    }
+
+    if (!scan.ok) {
+      const name = scan.user ? scan.user.real_name : "未登记卡片";
+      scanResult.innerHTML =
+        '<div class="alert alert-danger mb-0 py-2">' +
+          '<div class="d-flex align-items-start">' +
+            '<i class="bi bi-x-octagon-fill me-2 fs-5"></i>' +
+            '<div>' +
+              '<div class="fw-semibold">刷卡未通过：' + esc(scan.reason) + '</div>' +
+              '<div class="small">卡号 ' + esc(scan.uid) + " · " + esc(name) +
+              "。仍可点击开锁，系统会记录一次拒绝。</div>" +
+            "</div>" +
+          "</div>" +
+        "</div>";
+      return;
+    }
+
+    const user = scan.user || {};
+    scanResult.innerHTML =
+      '<div class="alert alert-success mb-0 py-2">' +
+        '<div class="d-flex align-items-center gap-2">' +
+          '<div class="avatar-sm">' + esc((user.real_name || "?").slice(0, 1)) + "</div>" +
+          '<div class="flex-grow-1">' +
+            '<div class="fw-semibold">' + esc(user.real_name) +
+              ' <span class="badge bg-primary-subtle text-primary-emphasis">' +
+              esc(user.role_label) + "</span></div>" +
+            '<div class="small">卡号 ' + esc(scan.uid) + " · " +
+              esc(user.student_no || user.username) + " · " +
+              esc(user.lab || "未填写实验室") + "</div>" +
+          "</div>" +
+          '<span class="badge bg-success"><i class="bi bi-check-lg"></i> 已识别</span>' +
+        "</div>" +
+      "</div>";
+  }
+
+  function renderDoorGrid() {
+    const scan = state.scanned;
+    const perms = {};
+    if (scan && scan.ok) {
+      scan.permissions.forEach(function (perm) { perms[perm.door_id] = perm; });
+    }
+
+    document.querySelectorAll("#doorGrid .door-tile").forEach(function (tile) {
+      const doorId = Number(tile.dataset.doorId);
+      const perm = perms[doorId];
+      const badge = tile.querySelector(".door-badge");
+      const icon = tile.querySelector(".door-icon");
+
+      tile.classList.remove("is-permitted", "is-inactive", "is-blocked", "is-selected");
+
+      if (!scan) {
+        badge.textContent = "";
+        badge.className = "door-badge";
+        icon.className = "bi bi-door-closed door-icon";
+      } else if (perm && perm.active) {
+        tile.classList.add("is-permitted");
+        badge.textContent = perm.perm_type_label;
+        badge.className = "door-badge badge bg-success";
+        icon.className = "bi bi-door-open-fill door-icon";
+      } else if (perm) {
+        tile.classList.add("is-inactive");
+        badge.textContent = perm.perm_type_label + " · " + perm.state_label;
+        badge.className = "door-badge badge bg-warning text-dark";
+        icon.className = "bi bi-door-closed door-icon";
+      } else {
+        tile.classList.add("is-blocked");
+        badge.textContent = "无授权";
+        badge.className = "door-badge badge bg-secondary";
+        icon.className = "bi bi-door-closed door-icon";
+      }
+
+      if (state.doorId === doorId) {
+        tile.classList.add("is-selected");
+      }
+    });
+
+    if (!scan) {
+      doorHint.textContent = "刷卡后显示授权状态，点击柜门选择";
+    } else if (scan.ok) {
+      const active = scan.permissions.filter(function (p) { return p.active; }).length;
+      doorHint.textContent = "有效授权 " + active + " 扇，点击柜门选择";
+    } else {
+      doorHint.textContent = "刷卡未通过，仍可选择柜门演示拒绝留痕";
+    }
+  }
+
+  async function scanCard() {
+    const uid = uidInput.value.trim();
+    if (!uid) {
+      uidInput.focus();
+      scanResult.innerHTML =
+        '<div class="alert alert-warning mb-0 py-2">请先刷卡或输入卡号</div>';
+      return false;
+    }
+
+    scanBtn.disabled = true;
+    scanBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>读取中';
+    try {
+      const result = await apiPost("/terminal/api/scan", { uid: uid });
+      if (result.status !== 200 || result.data.error) {
+        state.scanned = null;
+        state.uid = uid.toUpperCase();
+        scanResult.innerHTML =
+          '<div class="alert alert-warning mb-0 py-2">' +
+          esc(result.data.error || "刷卡失败") + "</div>";
+        renderDoorGrid();
+        return false;
+      }
+
+      state.scanned = result.data;
+      state.uid = result.data.uid;
+      uidInput.value = result.data.uid;
+      renderScanResult();
+      renderDoorGrid();
+
+      if (state.doorId) {
+        selectDoor(state.doorId, {
+          reagentId: reagentSelect.value || null,
+          verifyUid: verifierWrap.classList.contains("d-none") ? null : verifierSelect.value || null,
+          opType: document.querySelector('input[name="opType"]:checked').value,
+          quantity: quantityInput.value,
+          silent: true
+        });
+      }
+      return true;
+    } finally {
+      scanBtn.disabled = false;
+      scanBtn.innerHTML = '<i class="bi bi-credit-card-2-front me-1"></i>读取卡片';
+    }
+  }
+
+  // ---------- 第二步：选门 ----------
+  function selectDoor(doorId, options) {
+    options = options || {};
+    const door = doorMap[doorId];
+    if (!door) return;
+
+    state.doorId = doorId;
+    state.permission = null;
+    if (state.scanned && state.scanned.ok) {
+      state.permission = state.scanned.permissions.find(function (perm) {
+        return perm.door_id === doorId;
+      }) || null;
+    }
+
+    // 试剂下拉
+    let html = '<option value="">不指定试剂</option>';
+    door.reagents.forEach(function (reagent) {
+      const bits = [];
+      if (reagent.spec) bits.push(reagent.spec);
+      bits.push("余 " + formatQty(reagent.quantity) + reagent.unit);
+      if (reagent.unavailable) {
+        bits.push("过期锁定/停用");
+      } else if (reagent.low_stock) {
+        bits.push("低库存");
+      }
+      html += '<option value="' + reagent.id + '">' +
+        esc(reagent.name) + "（" + esc(bits.join("，")) + "）</option>";
+    });
+    reagentSelect.innerHTML = html;
+
+    if (options.reagentId !== null && options.reagentId !== undefined &&
+        options.reagentId !== "") {
+      reagentSelect.value = String(options.reagentId);
+    } else if (door.reagents.length === 1) {
+      reagentSelect.value = String(door.reagents[0].id);
+    }
+
+    if (options.opType) {
+      const radio = document.querySelector(
+        'input[name="opType"][value="' + options.opType + '"]');
+      if (radio) radio.checked = true;
+    }
+    if (options.quantity !== null && options.quantity !== undefined &&
+        options.quantity !== "") {
+      quantityInput.value = options.quantity;
+    }
+
+    // 双人核验人下拉
+    const isDual = state.permission && state.permission.perm_type === "dual";
+    if (isDual) {
+      let verifierHtml = '<option value="">请选择核验人</option>';
+      if (state.permission.verifiers.length === 0) {
+        verifierHtml = '<option value="">暂无可选核验人</option>';
+      }
+      state.permission.verifiers.forEach(function (verifier) {
+        verifierHtml += '<option value="' + esc(verifier.uid) + '">' +
+          esc(verifier.real_name) + "（" + esc(verifier.role_label) + " · " +
+          esc(verifier.uid) + "）</option>";
+      });
+      verifierSelect.innerHTML = verifierHtml;
+      if (options.verifyUid) {
+        verifierSelect.value = String(options.verifyUid);
+      }
+      verifierWrap.classList.remove("d-none");
+    } else {
+      verifierWrap.classList.add("d-none");
+      verifierSelect.innerHTML = "";
+    }
+
+    renderDoorGrid();
+
+    // 操作提示
+    const parts = ["已选择 " + door.label];
+    if (!state.scanned) {
+      parts.push("（尚未刷卡，可先刷卡识别身份）");
+    } else if (!state.permission) {
+      parts.push("· 该柜门没有授权，开锁将留下拒绝记录");
+    } else if (!state.permission.active) {
+      parts.push("· 授权" + state.permission.state_label + "，开锁将被拒绝");
+    } else if (isDual) {
+      parts.push(state.permission.verifiers.length
+        ? "· 双人核验柜门，需再选择一名核验人"
+        : "· 双人核验柜门，但暂无可选核验人");
+    } else {
+      parts.push("· " + state.permission.perm_type_label);
+    }
+    opNotice.textContent = parts.join(" ");
+    opNotice.className = "small mb-2 " +
+      (state.permission && state.permission.active
+        ? "text-success-emphasis" : "text-danger-emphasis");
+
+    opPanel.classList.remove("op-disabled");
+    operateBtn.disabled = false;
+    opResult.innerHTML = "";
+    doorHint.textContent = "已选择 " + door.label;
+  }
+
+  // ---------- 第三步：开锁 ----------
+  function renderOpResult(data) {
+    const record = data.record || {};
+    const allowed = !!data.ok;
+    const alertClass = allowed ? "success" : "danger";
+    const icon = allowed ? "bi-check-circle-fill" : "bi-x-circle-fill";
+    const title = allowed ? "开锁成功，已生成存取记录" : "开锁被拒绝，原因已留痕";
+
+    const details = [];
+    if (record.user) details.push(["人员", record.user]);
+    if (record.card_uid) details.push(["卡号", record.card_uid]);
+    if (record.door) details.push(["柜门", record.door]);
+    if (record.reagent) details.push(["试剂", record.reagent]);
+    if (record.op_type_label) {
+      details.push(["操作", record.op_type_label +
+        (record.quantity_text ? " " + record.quantity_text : "")]);
+    }
+    if (record.verifier) details.push(["核验人", record.verifier]);
+    if (record.time) details.push(["时间", record.time]);
+
+    const detailHtml = details.map(function (pair) {
+      return '<span class="me-3">' + esc(pair[0]) + "：" + esc(pair[1]) + "</span>";
+    }).join("");
+
+    opResult.innerHTML =
+      '<div class="alert alert-' + alertClass + ' mb-0">' +
+        '<div class="d-flex align-items-start gap-2">' +
+          '<i class="bi ' + icon + ' fs-4"></i>' +
+          '<div class="flex-grow-1">' +
+            '<div class="fw-semibold">' + title + "</div>" +
+            (data.reason
+              ? '<div class="small mb-1">原因：' + esc(data.reason) + "</div>"
+              : "") +
+            '<div class="small">' + detailHtml + "</div>" +
+            (record.url
+              ? '<a class="small" href="' + esc(record.url) +
+                '" target="_blank">查看记录详情 <i class="bi bi-box-arrow-up-right"></i></a>'
+              : "") +
+          "</div>" +
+        "</div>" +
+      "</div>";
+  }
+
+  async function operate() {
+    if (state.busy) return false;
+
+    const uid = state.uid || uidInput.value.trim();
+    if (!uid) {
+      opNotice.textContent = "请先刷卡或输入卡号";
+      opNotice.className = "small mb-2 text-danger-emphasis";
+      return false;
+    }
+    if (!state.doorId) {
+      opNotice.textContent = "请先选择柜门";
+      opNotice.className = "small mb-2 text-danger-emphasis";
+      return false;
+    }
+
+    const payload = {
+      uid: uid,
+      door_id: state.doorId,
+      reagent_id: reagentSelect.value || null,
+      op_type: document.querySelector('input[name="opType"]:checked').value,
+      quantity: quantityInput.value === "" ? null : quantityInput.value,
+      verify_uid: verifierWrap.classList.contains("d-none")
+        ? null : (verifierSelect.value || null)
+    };
+
+    state.busy = true;
+    operateBtn.disabled = true;
+    operateBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>开锁中';
+    try {
+      const result = await apiPost("/terminal/api/operate", payload);
+      if (result.status !== 200 || result.data.error) {
+        opResult.innerHTML =
+          '<div class="alert alert-warning mb-0">' +
+          esc(result.data.error || "操作失败") + "</div>";
+        return false;
+      }
+      renderOpResult(result.data);
+      if (result.data.record) {
+        prependRecent(result.data.record);
+      }
+      return !!result.data.ok;
+    } finally {
+      state.busy = false;
+      operateBtn.disabled = false;
+      operateBtn.innerHTML = '<i class="bi bi-unlock me-1"></i>开锁并记录';
+    }
+  }
+
+  function prependRecent(record) {
+    const empty = document.getElementById("recentEmpty");
+    if (empty) empty.remove();
+
+    const item = document.createElement("a");
+    item.className = "list-group-item list-group-item-action py-2";
+    item.href = record.url;
+
+    const badge = record.result === "allowed"
+      ? '<span class="badge bg-success-subtle text-success-emphasis">允许</span>'
+      : '<span class="badge bg-danger-subtle text-danger-emphasis">拒绝</span>';
+
+    item.innerHTML =
+      '<div class="d-flex justify-content-between gap-2">' +
+        '<div class="small">' + badge +
+          ' <span class="fw-semibold">' + esc(record.user) + "</span>" +
+          " · " + esc(record.door) +
+          (record.reagent ? " · " + esc(record.reagent) : "") +
+        "</div>" +
+        '<span class="text-muted small text-nowrap">' +
+          esc((record.time || "").slice(5, 16)) + "</span>" +
+      "</div>" +
+      (record.reason
+        ? '<div class="small text-danger mt-1">' + esc(record.reason) + "</div>"
+        : "");
+
+    recentList.prepend(item);
+    while (recentList.children.length > 6) {
+      recentList.lastElementChild.remove();
+    }
+  }
+
+  // ---------- 事件绑定 ----------
+  scanBtn.addEventListener("click", scanCard);
+  uidInput.addEventListener("keydown", function (event) {
+    if (event.key === "Enter") {
+      event.preventDefault();
+      scanCard();
+    }
+  });
+
+  document.querySelectorAll(".demo-card-chip").forEach(function (chip) {
+    chip.addEventListener("click", function () {
+      uidInput.value = chip.dataset.uid;
+      scanCard();
+    });
+  });
+
+  doorGrid.addEventListener("click", function (event) {
+    const tile = event.target.closest(".door-tile");
+    if (!tile) return;
+    selectDoor(Number(tile.dataset.doorId), {});
+  });
+
+  operateBtn.addEventListener("click", operate);
+
+  document.querySelectorAll(".scenario-item").forEach(function (item) {
+    item.addEventListener("click", async function () {
+      const scenario = SCENARIOS[Number(item.dataset.index)];
+      if (!scenario || state.busy) return;
+
+      document.querySelectorAll(".scenario-item").forEach(function (el) {
+        el.classList.add("disabled");
+      });
+      try {
+        uidInput.value = scenario.payload.uid;
+        await scanCard();
+        await sleep(350);
+        selectDoor(scenario.payload.door_id, {
+          reagentId: scenario.payload.reagent_id,
+          verifyUid: scenario.payload.verify_uid,
+          opType: scenario.payload.op_type,
+          quantity: scenario.payload.quantity
+        });
+        await sleep(350);
+        await operate();
+        opResult.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      } finally {
+        document.querySelectorAll(".scenario-item").forEach(function (el) {
+          el.classList.remove("disabled");
+        });
+      }
+    });
+  });
+
+  // ---------- 环境上报 ----------
+  envForm.addEventListener("submit", async function (event) {
+    event.preventDefault();
+    envBtn.disabled = true;
+    envResult.className = "small mt-2 text-muted";
+    envResult.textContent = "上报中…";
+    try {
+      const result = await apiPost("/terminal/api/env", {
+        temperature: document.getElementById("tempInput").value,
+        humidity: document.getElementById("humiInput").value
+      });
+      if (result.status !== 200 || result.data.error) {
+        envResult.className = "small mt-2 text-danger";
+        envResult.textContent = result.data.error || "上报失败";
+        return;
+      }
+
+      if (result.data.env) {
+        const env = result.data.env;
+        document.getElementById("envTemp").innerHTML =
+          (env.temperature !== null && env.temperature !== undefined
+            ? formatQty(env.temperature) : "—") +
+          ' <span class="fs-6 text-muted">℃</span>';
+        document.getElementById("envHumi").innerHTML =
+          (env.humidity !== null && env.humidity !== undefined
+            ? formatQty(env.humidity) : "—") +
+          ' <span class="fs-6 text-muted">%</span>';
+      }
+
+      document.getElementById("deviceStatus").textContent = "在线";
+      const led = document.querySelector(".terminal-led");
+      if (led) {
+        led.classList.remove("led-off");
+        led.classList.add("led-on");
+      }
+
+      envResult.className = "small mt-2 text-success";
+      envResult.textContent = "上报成功：" + (result.data.detail || "已刷新心跳");
+    } finally {
+      envBtn.disabled = false;
+    }
+  });
+
+})();
+</script>
+{% endblock %}

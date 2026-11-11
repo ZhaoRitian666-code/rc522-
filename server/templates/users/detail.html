@@ -1,0 +1,380 @@
+{% extends "base.html" %}
+
+{% set is_staff = current_user.role in (Role.ADMIN, Role.TEACHER) %}
+{% set is_admin = current_user.role == Role.ADMIN %}
+
+{% block title %}{{ user.real_name }} · 用户详情{% endblock %}
+
+{% block content %}
+
+<nav aria-label="breadcrumb">
+  <ol class="breadcrumb small">
+    {% if is_staff %}
+    <li class="breadcrumb-item"><a href="{{ url_for('users.index') }}">用户管理</a></li>
+    {% endif %}
+    <li class="breadcrumb-item active">{{ user.real_name }}</li>
+  </ol>
+</nav>
+
+<!-- ========== 基本信息 ========== -->
+<div class="card border-0 shadow-sm mb-3">
+  <div class="card-body p-4">
+    <div class="row align-items-center g-3">
+
+      <div class="col-auto">
+        <div class="avatar">{{ user.real_name[:1] }}</div>
+      </div>
+
+      <div class="col">
+        <h4 class="mb-1">
+          {{ user.real_name }}
+          <span class="badge bg-{{ {'admin':'danger','teacher':'primary','student':'info'}.get(user.role, 'secondary') }}-subtle text-{{ {'admin':'danger','teacher':'primary','student':'info'}.get(user.role, 'secondary') }}-emphasis align-middle fs-6">
+            {{ user.role_label }}
+          </span>
+          <span class="badge bg-{{ {'active':'success','disabled':'secondary','pending':'warning'}.get(user.status, 'secondary') }}-subtle text-{{ {'active':'success','disabled':'secondary','pending':'warning'}.get(user.status, 'secondary') }}-emphasis align-middle fs-6">
+            {{ user.status_label }}
+          </span>
+        </h4>
+        <div class="text-muted small">
+          <span class="me-3"><i class="bi bi-person me-1"></i>{{ user.username }}</span>
+          {% if user.student_no %}<span class="me-3"><i class="bi bi-hash me-1"></i>{{ user.student_no }}</span>{% endif %}
+          {% if user.lab %}<span class="me-3"><i class="bi bi-building me-1"></i>{{ user.lab }}</span>{% endif %}
+          {% if user.phone %}<span class="me-3"><i class="bi bi-telephone me-1"></i>{{ user.phone }}</span>{% endif %}
+          <span><i class="bi bi-calendar-date me-1"></i>{{ user.created_at.strftime('%Y-%m-%d') if user.created_at else '—' }} 创建</span>
+        </div>
+      </div>
+
+      {% if is_admin %}
+      <div class="col-auto d-flex flex-wrap gap-2">
+        <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('users.edit', user_id=user.id) }}">
+          <i class="bi bi-pencil-square me-1"></i>编辑
+        </a>
+        <button class="btn btn-outline-secondary btn-sm" data-bs-toggle="modal" data-bs-target="#resetPwdModal">
+          <i class="bi bi-key me-1"></i>重置密码
+        </button>
+
+        {% if user.status == UserStatus.PENDING %}
+        <form method="post" action="{{ url_for('users.change_status', user_id=user.id) }}">
+          <input type="hidden" name="status" value="{{ UserStatus.ACTIVE }}">
+          <button class="btn btn-success btn-sm" type="submit">
+            <i class="bi bi-person-check me-1"></i>审核通过
+          </button>
+        </form>
+        {% elif user.status == UserStatus.ACTIVE %}
+        <form method="post" action="{{ url_for('users.change_status', user_id=user.id) }}"
+              onsubmit="return confirm('确定要禁用「{{ user.real_name }}」的账号吗？');">
+          <input type="hidden" name="status" value="{{ UserStatus.DISABLED }}">
+          <button class="btn btn-outline-danger btn-sm" type="submit">
+            <i class="bi bi-person-dash me-1"></i>禁用
+          </button>
+        </form>
+        {% else %}
+        <form method="post" action="{{ url_for('users.change_status', user_id=user.id) }}">
+          <input type="hidden" name="status" value="{{ UserStatus.ACTIVE }}">
+          <button class="btn btn-outline-success btn-sm" type="submit">
+            <i class="bi bi-person-check me-1"></i>启用
+          </button>
+        </form>
+        {% endif %}
+      </div>
+      {% endif %}
+
+    </div>
+  </div>
+</div>
+
+<div class="row g-3">
+
+  <!-- ========== 卡片绑定 ========== -->
+  <div class="col-lg-5">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+        <span class="fw-semibold"><i class="bi bi-credit-card text-primary me-1"></i>RFID 卡</span>
+        <span class="badge bg-secondary-subtle text-secondary-emphasis">{{ user.cards | length }} 张</span>
+      </div>
+      <div class="card-body">
+
+        {% if user.cards %}
+        <div class="list-group list-group-flush mb-3">
+          {% for card in user.cards %}
+          <div class="list-group-item px-0 d-flex justify-content-between align-items-center">
+            <div>
+              <div class="font-monospace fw-semibold">{{ card.uid }}</div>
+              <div class="small text-muted">
+                绑定于 {{ card.bind_time.strftime('%Y-%m-%d') if card.bind_time else '—' }}
+              </div>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+              <span class="badge bg-{{ 'success' if card.status == CardStatus.NORMAL else 'warning' }}-subtle text-{{ 'success' if card.status == CardStatus.NORMAL else 'warning' }}-emphasis">
+                {{ card.status_label }}
+              </span>
+              {% if is_staff %}
+              <form method="post" action="{{ url_for('users.card_status', card_id=card.id) }}">
+                <input type="hidden" name="status"
+                       value="{{ CardStatus.LOST if card.status == CardStatus.NORMAL else CardStatus.NORMAL }}">
+                <button class="btn btn-sm btn-link p-0 text-decoration-none" type="submit"
+                        title="{{ '挂失' if card.status == CardStatus.NORMAL else '恢复正常' }}">
+                  <i class="bi {{ 'bi-exclamation-circle' if card.status == CardStatus.NORMAL else 'bi-arrow-clockwise' }}"></i>
+                </button>
+              </form>
+              <form method="post" action="{{ url_for('users.unbind_card', card_id=card.id) }}"
+                    onsubmit="return confirm('确定解绑卡 {{ card.uid }} 吗？');">
+                <button class="btn btn-sm btn-link p-0 text-danger" type="submit" title="解绑">
+                  <i class="bi bi-x-circle"></i>
+                </button>
+              </form>
+              {% endif %}
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+        {% else %}
+        <p class="text-muted small mb-3"><i class="bi bi-info-circle me-1"></i>该用户尚未绑定任何卡片。</p>
+        {% endif %}
+
+        {% if is_staff %}
+        <form method="post" action="{{ url_for('users.bind_card', user_id=user.id) }}" class="row g-2">
+          <div class="col-8">
+            <input class="form-control form-control-sm font-monospace" name="uid"
+                   placeholder="卡号，如 3ADC1756" required>
+          </div>
+          <div class="col-4 d-grid">
+            <button class="btn btn-sm btn-primary" type="submit">
+              <i class="bi bi-plus-lg me-1"></i>绑定
+            </button>
+          </div>
+          <div class="col-12">
+            <div class="form-text">支持 8~20 位十六进制；后续接入硬件后可由模拟终端直接刷卡绑定。</div>
+          </div>
+        </form>
+        {% endif %}
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== 最近存取记录 ========== -->
+  <div class="col-lg-7">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+        <span class="fw-semibold"><i class="bi bi-clock-history text-primary me-1"></i>最近存取记录</span>
+        <span class="small text-muted">最新 10 条</span>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-sm mb-0">
+          <thead class="table-light">
+            <tr>
+              <th>时间</th>
+              <th>柜门</th>
+              <th>试剂</th>
+              <th>操作</th>
+              <th>结果</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for r in records %}
+            <tr>
+              <td class="small text-muted">{{ r.event_time.strftime('%m-%d %H:%M') }}</td>
+              <td class="small">{{ r.door.display_name if r.door else '—' }}</td>
+              <td class="small">{{ r.reagent.name if r.reagent else '—' }}</td>
+              <td class="small">{{ r.op_type_label }}</td>
+              <td>
+                <span class="badge bg-{{ 'success' if r.result == 'allowed' else 'danger' }}-subtle text-{{ 'success' if r.result == 'allowed' else 'danger' }}-emphasis">
+                  {{ r.result_label }}
+                </span>
+              </td>
+            </tr>
+            {% else %}
+            <tr>
+              <td colspan="5" class="text-center text-muted py-4 small">暂无存取记录</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== 柜门授权 ========== -->
+  <div class="col-12">
+    <div class="card border-0 shadow-sm">
+      <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+        <span class="fw-semibold"><i class="bi bi-shield-check text-primary me-1"></i>柜门授权</span>
+        <span class="badge bg-secondary-subtle text-secondary-emphasis">{{ permissions | length }} 条</span>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-hover mb-0 align-middle">
+          <thead class="table-light">
+            <tr>
+              <th>柜门</th>
+              <th>权限类型</th>
+              <th>生效时间</th>
+              <th>失效时间</th>
+              <th>核验人</th>
+              <th>状态</th>
+              {% if is_staff %}<th class="text-end">操作</th>{% endif %}
+            </tr>
+          </thead>
+          <tbody>
+            {% for p in permissions %}
+            <tr>
+              <td class="fw-semibold">{{ p.door.display_name if p.door else '—' }}</td>
+              <td>
+                <span class="badge bg-primary-subtle text-primary-emphasis">{{ p.perm_type_label }}</span>
+              </td>
+              <td class="small text-muted">{{ p.valid_from.strftime('%Y-%m-%d %H:%M') if p.valid_from else '立即' }}</td>
+              <td class="small text-muted">{{ p.valid_to.strftime('%Y-%m-%d %H:%M') if p.valid_to else '长期' }}</td>
+              <td class="small">{{ p.verifier.real_name if p.verifier else '—' }}</td>
+              <td>
+                <span class="badge bg-{{ {'active':'success','pending':'info','expired':'warning','disabled':'secondary'}.get(p.state, 'secondary') }}-subtle text-{{ {'active':'success','pending':'info','expired':'warning','disabled':'secondary'}.get(p.state, 'secondary') }}-emphasis">
+                  {{ p.state_label }}
+                </span>
+              </td>
+              {% if is_staff %}
+              <td class="text-end">
+                <form method="post" action="{{ url_for('perms.toggle', perm_id=p.id) }}">
+                  <button class="btn btn-sm btn-outline-{{ 'secondary' if p.enabled else 'success' }}" type="submit">
+                    <i class="bi {{ 'bi-toggle-off' if p.enabled else 'bi-toggle-on' }} me-1"></i>
+                    {{ '停用' if p.enabled else '启用' }}
+                  </button>
+                </form>
+              </td>
+              {% endif %}
+            </tr>
+            {% else %}
+            <tr>
+              <td colspan="7" class="text-center text-muted py-4 small">尚未授予任何柜门权限</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      {% if is_staff %}
+      <div class="card-footer bg-white py-3">
+        <div class="fw-semibold small mb-2"><i class="bi bi-plus-lg me-1"></i>授予 / 更新柜门权限</div>
+        <form method="post" action="{{ url_for('perms.grant', user_id=user.id) }}" class="row g-2 align-items-end">
+
+          <div class="col-12 col-md-3">
+            <label class="form-label small text-muted mb-1">柜门</label>
+            <select class="form-select form-select-sm" name="door_id" required>
+              {% for door in doors %}
+              <option value="{{ door.id }}">{{ door.display_name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="col-12 col-md-2">
+            <label class="form-label small text-muted mb-1">权限类型</label>
+            <select class="form-select form-select-sm" id="perm_type" name="perm_type">
+              {% for value, label in perm_types %}
+              <option value="{{ value }}" {{ 'selected' if value == PermType.SINGLE }}>{{ label }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="col-6 col-md-2">
+            <label class="form-label small text-muted mb-1">生效时间</label>
+            <input class="form-control form-control-sm" type="datetime-local" name="valid_from">
+          </div>
+
+          <div class="col-6 col-md-2">
+            <label class="form-label small text-muted mb-1">失效时间</label>
+            <input class="form-control form-control-sm" type="datetime-local" id="valid_to" name="valid_to">
+          </div>
+
+          <div class="col-12 col-md-3 d-none" id="dual_box">
+            <label class="form-label small text-muted mb-1">核验人</label>
+            <select class="form-select form-select-sm" id="verifier_id" name="verifier_id">
+              <option value="">请选择</option>
+              {% for v in verifiers %}
+              <option value="{{ v.id }}">{{ v.real_name }}（{{ v.role_label }}）</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="col-12 d-flex justify-content-between align-items-center mt-2">
+            <div class="form-text mb-0">
+              <span id="hint_temp" class="text-warning-emphasis d-none">
+                <i class="bi bi-exclamation-circle me-1"></i>临时授权必须填写失效时间，到期自动锁定
+              </span>
+              <span class="text-muted">同一用户对同一柜门重复授权将覆盖原授权</span>
+            </div>
+            <button class="btn btn-sm btn-primary" type="submit">
+              <i class="bi bi-shield-check me-1"></i>保存授权
+            </button>
+          </div>
+
+        </form>
+      </div>
+      {% endif %}
+
+    </div>
+  </div>
+
+</div>
+
+<!-- ========== 重置密码弹窗 ========== -->
+{% if is_admin %}
+<div class="modal fade" id="resetPwdModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <form method="post" action="{{ url_for('users.reset_password', user_id=user.id) }}">
+        <div class="modal-header">
+          <h5 class="modal-title"><i class="bi bi-key me-1"></i>重置密码</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <p class="small text-muted">将为「{{ user.real_name }}」设置新的登录密码，请线下告知本人。</p>
+          <label class="form-label" for="new_password">新密码</label>
+          <input class="form-control" id="new_password" name="new_password" type="password"
+                 required autocomplete="new-password" placeholder="至少 6 位">
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">取消</button>
+          <button type="submit" class="btn btn-primary">确认重置</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endif %}
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function () {
+  var typeSel = document.getElementById('perm_type');
+  if (!typeSel) return;
+
+  var validTo   = document.getElementById('valid_to');
+  var dualBox   = document.getElementById('dual_box');
+  var verifier  = document.getElementById('verifier_id');
+  var hintTemp  = document.getElementById('hint_temp');
+
+  function localDatetime(d) {
+    var local = new Date(d.getTime() - d.getTimezoneOffset() * 60000);
+    return local.toISOString().slice(0, 16);
+  }
+
+  function sync() {
+    var isTemp = typeSel.value === 'temp';
+    var isDual = typeSel.value === 'dual';
+
+    validTo.required = isTemp;
+    if (isTemp && !validTo.value) {
+      validTo.value = localDatetime(new Date(Date.now() + 7 * 86400000));
+    }
+
+    dualBox.classList.toggle('d-none', !isDual);
+    verifier.required = isDual;
+
+    hintTemp.classList.toggle('d-none', !isTemp);
+  }
+
+  typeSel.addEventListener('change', sync);
+  sync();
+})();
+</script>
+{% endblock %}

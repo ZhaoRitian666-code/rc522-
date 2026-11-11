@@ -1,0 +1,278 @@
+{% extends "base.html" %}
+
+{% block title %}{{ device.name }} · 设备监控{% endblock %}
+
+{% block content %}
+
+<!-- 面包屑 -->
+<nav aria-label="breadcrumb">
+  <ol class="breadcrumb small">
+    <li class="breadcrumb-item"><a href="{{ url_for('main.index') }}">首页</a></li>
+    <li class="breadcrumb-item"><a href="{{ url_for('system.devices') }}">设备监控</a></li>
+    <li class="breadcrumb-item active" aria-current="page">{{ device.name }}</li>
+  </ol>
+</nav>
+
+<!-- 标题 -->
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+  <div>
+    <h4 class="mb-1">
+      <i class="bi bi-hdd-network text-secondary me-1"></i>{{ device.name }}
+      <span class="font-monospace fs-6 text-muted ms-1">{{ device.device_no }}</span>
+      {% if online %}
+      <span class="badge bg-success-subtle text-success-emphasis align-middle ms-1">
+        <i class="bi bi-wifi me-1"></i>在线
+      </span>
+      {% else %}
+      <span class="badge bg-secondary-subtle text-secondary-emphasis align-middle ms-1">
+        <i class="bi bi-wifi-off me-1"></i>离线
+      </span>
+      {% endif %}
+    </h4>
+    <p class="text-muted small mb-0">
+      {{ device.location or '未填写安装位置' }} ·
+      最近心跳 {{ device.last_heartbeat.strftime('%Y-%m-%d %H:%M:%S') if device.last_heartbeat else '从未上报' }}
+    </p>
+  </div>
+  <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('system.devices') }}">
+    <i class="bi bi-arrow-left me-1"></i>返回设备列表
+  </a>
+</div>
+
+<!-- 统计卡片 -->
+<div class="row g-2 mb-3">
+  {% set tiles = [
+    ('柜门数量', doors | length ~ ' 扇', 'bi-door-open', 'primary'),
+    ('今日刷卡', records_today ~ ' 次', 'bi-clipboard-data', 'info'),
+    ('最近温度', ('%g' | format(latest_env.temperature) ~ '℃') if latest_env and latest_env.temperature is not none else '—', 'bi-thermometer-half', 'danger'),
+    ('最近湿度', ('%g' | format(latest_env.humidity) ~ '%') if latest_env and latest_env.humidity is not none else '—', 'bi-droplet-half', 'info')
+  ] %}
+  {% for label, value, icon, color in tiles %}
+  <div class="col-6 col-md-3">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-body py-3 d-flex justify-content-between align-items-center">
+        <div>
+          <div class="text-muted small">{{ label }}</div>
+          <div class="fs-4 fw-semibold text-{{ color }}-emphasis">{{ value }}</div>
+        </div>
+        <i class="bi {{ icon }} fs-3 text-{{ color }}-emphasis opacity-50"></i>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+
+<div class="row g-3 mb-3">
+  <!-- 环境曲线（两个独立坐标轴，避免双轴误读） -->
+  <div class="col-12 col-lg-8">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-header bg-white fw-semibold">
+        <i class="bi bi-activity me-1"></i>最近 24 小时环境曲线
+      </div>
+      <div class="card-body">
+        <div class="text-muted small mb-1">温度（℃）</div>
+        <div id="tempChart" style="height:180px;"></div>
+        <div class="text-muted small mt-3 mb-1">湿度（%）</div>
+        <div id="humiChart" style="height:180px;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 心跳模拟 + 设备信息 -->
+  <div class="col-12 col-lg-4">
+    <div class="card border-0 shadow-sm mb-3">
+      <div class="card-header bg-white fw-semibold">
+        <i class="bi bi-heart-pulse me-1"></i>模拟设备心跳
+      </div>
+      <div class="card-body">
+        <form method="post" action="{{ url_for('system.simulate_heartbeat', device_id=device.id) }}">
+          <div class="row g-2">
+            <div class="col-6">
+              <label class="form-label small text-muted" for="temperature">温度（℃）</label>
+              <input class="form-control form-control-sm" type="number" step="0.1"
+                     id="temperature" name="temperature" value="24.6">
+            </div>
+            <div class="col-6">
+              <label class="form-label small text-muted" for="humidity">湿度（%）</label>
+              <input class="form-control form-control-sm" type="number" step="0.1"
+                     id="humidity" name="humidity" value="56.0">
+            </div>
+          </div>
+          <button class="btn btn-primary btn-sm w-100 mt-3" type="submit">
+            <i class="bi bi-send me-1"></i>上报一次心跳
+          </button>
+        </form>
+        <div class="form-text mt-2">
+          硬件端调用 <code>POST /system/api/heartbeat</code>，请求头携带
+          <code>X-Device-Token</code>，与本按钮走同一处理逻辑。
+        </div>
+      </div>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+      <div class="card-header bg-white fw-semibold">
+        <i class="bi bi-info-square me-1"></i>设备信息
+      </div>
+      <div class="card-body small">
+        <dl class="row mb-0">
+          <dt class="col-5 text-muted fw-normal">设备名称</dt>
+          <dd class="col-7">{{ device.name }}</dd>
+          <dt class="col-5 text-muted fw-normal">设备编号</dt>
+          <dd class="col-7 font-monospace">{{ device.device_no }}</dd>
+          <dt class="col-5 text-muted fw-normal">安装位置</dt>
+          <dd class="col-7">{{ device.location or '—' }}</dd>
+          <dt class="col-5 text-muted fw-normal">在线判定</dt>
+          <dd class="col-7">{{ config.DEVICE_OFFLINE_MINUTES }} 分钟内有心跳</dd>
+          <dt class="col-5 text-muted fw-normal">最近心跳</dt>
+          <dd class="col-7">
+            {{ device.last_heartbeat.strftime('%m-%d %H:%M:%S') if device.last_heartbeat else '—' }}
+          </dd>
+        </dl>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 柜门状态 -->
+<div class="card border-0 shadow-sm mb-3">
+  <div class="card-header bg-white fw-semibold">
+    <i class="bi bi-grid-3x3-gap me-1"></i>柜门状态
+  </div>
+  <div class="card-body">
+    <div class="row g-2">
+      {% for item in doors %}
+      <div class="col-6 col-md-4 col-xl-3">
+        <div class="border rounded-3 p-2 h-100">
+          <div class="d-flex justify-content-between align-items-center">
+            <span class="fw-semibold">{{ item.door.display_name }}</span>
+            <span class="badge bg-{{ 'success' if item.door.lock_status == LockStatus.LOCKED else 'warning' }}-subtle
+                         text-{{ 'success' if item.door.lock_status == LockStatus.LOCKED else 'warning' }}-emphasis">
+              {{ item.door.lock_status_label }}
+            </span>
+          </div>
+          <div class="small text-muted mt-1">今日 {{ item.records_today }} 次</div>
+          <div class="small text-muted text-truncate">
+            {% if item.latest_record %}
+            最近：{{ item.latest_record.event_time.strftime('%m-%d %H:%M') }}
+            {% else %}
+            暂无刷卡
+            {% endif %}
+          </div>
+        </div>
+      </div>
+      {% else %}
+      <div class="col-12 text-center text-muted small py-3">该设备还没有登记柜门</div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+<!-- 最近刷卡记录 -->
+<div class="card border-0 shadow-sm">
+  <div class="card-header bg-white fw-semibold d-flex justify-content-between">
+    <span><i class="bi bi-clock-history me-1"></i>最近刷卡记录</span>
+    <a class="small" href="{{ url_for('records.index') }}">全部记录</a>
+  </div>
+  <div class="table-responsive">
+    <table class="table table-hover mb-0 align-middle">
+      <thead class="table-light">
+        <tr>
+          <th>时间</th>
+          <th>人员</th>
+          <th>柜门</th>
+          <th>操作</th>
+          <th>试剂</th>
+          <th>结果</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for record in recent_records %}
+        <tr>
+          <td class="small text-muted text-nowrap">
+            {{ record.event_time.strftime('%Y-%m-%d %H:%M:%S') }}
+          </td>
+          <td>
+            <a class="text-decoration-none"
+               href="{{ url_for('records.detail', record_id=record.id) }}">
+              {{ record.user.real_name if record.user else '未知卡' }}
+            </a>
+          </td>
+          <td class="small">{{ record.door.display_name if record.door else '—' }}</td>
+          <td class="small">{{ record.op_type_label }}</td>
+          <td class="small">{{ record.reagent.name if record.reagent else '—' }}</td>
+          <td>
+            {% if record.result == RecordResult.ALLOWED %}
+            <span class="badge bg-success-subtle text-success-emphasis">允许</span>
+            {% else %}
+            <span class="badge bg-danger-subtle text-danger-emphasis">拒绝</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="6" class="text-center text-muted py-4">暂无刷卡记录</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function () {
+  const AXIS_LABEL = { color: '#898781', fontSize: 11 };
+  const AXIS_LINE = { lineStyle: { color: '#c3c2b7' } };
+  const SPLIT_LINE = { lineStyle: { color: '#e1e0d9', type: 'dashed' } };
+  const series = {{ env_series | tojson }};
+  const charts = [];
+
+  function emptyText(message) {
+    return {
+      type: 'text', left: 'center', top: 'middle',
+      style: { text: message, fill: '#898781', fontSize: 13 }
+    };
+  }
+
+  function envOption(values, name, color, unit, minLine, maxLine) {
+    const hasData = values.some(v => v !== null);
+    return {
+      color: [color],
+      tooltip: { trigger: 'axis', valueFormatter: v => v + unit },
+      grid: { left: 8, right: 16, top: 12, bottom: 4, containLabel: true },
+      xAxis: { type: 'category', boundaryGap: false, data: series.labels,
+               axisLabel: AXIS_LABEL, axisLine: AXIS_LINE, axisTick: { show: false } },
+      yAxis: { type: 'value', scale: true, axisLabel: AXIS_LABEL,
+               splitLine: SPLIT_LINE },
+      series: [{
+        name: name, type: 'line', smooth: true, data: values,
+        symbolSize: 8, lineStyle: { width: 2 },
+        areaStyle: { opacity: 0.08 },
+        markLine: {
+          silent: true, symbol: 'none',
+          lineStyle: { color: '#d03b3b', type: 'dashed' },
+          label: { color: '#898781', fontSize: 10, formatter: '{b}' },
+          data: [{ name: '上限 ' + maxLine + unit, yAxis: maxLine },
+                 { name: '下限 ' + minLine + unit, yAxis: minLine }]
+        }
+      }],
+      graphic: hasData ? [] : [emptyText('暂无环境数据')]
+    };
+  }
+
+  const tempChart = echarts.init(document.getElementById('tempChart'));
+  tempChart.setOption(envOption(series.temperature, '温度', '#2a78d6', '℃',
+                                {{ config.ENV_TEMP_MIN }}, {{ config.ENV_TEMP_MAX }}));
+  charts.push(tempChart);
+
+  const humiChart = echarts.init(document.getElementById('humiChart'));
+  humiChart.setOption(envOption(series.humidity, '湿度', '#1baf7a', '%',
+                                {{ config.ENV_HUMIDITY_MIN }}, {{ config.ENV_HUMIDITY_MAX }}));
+  charts.push(humiChart);
+
+  window.addEventListener('resize', () => charts.forEach(c => c.resize()));
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,264 @@
+{% extends "base.html" %}
+
+{% block title %}预警详情 · 实验室智能试剂存取终端{% endblock %}
+
+{% block content %}
+
+{% set type_icons = {
+  'low_stock': 'bi-box-seam',
+  'expiring': 'bi-hourglass-split',
+  'expired': 'bi-calendar-x',
+  'abnormal_door': 'bi-shield-exclamation',
+  'env': 'bi-thermometer-half'
+} %}
+{% set level_colors = {'danger': 'danger', 'warning': 'warning', 'info': 'info'} %}
+{% set status_colors = {'pending': 'warning', 'handled': 'success', 'ignored': 'secondary'} %}
+{% set hazard_colors = {'normal': 'secondary', 'flammable': 'warning',
+                      'corrosive': 'danger', 'toxic': 'danger',
+                      'explosive': 'danger', 'controlled': 'dark'} %}
+
+<!-- 面包屑 -->
+<nav aria-label="breadcrumb">
+  <ol class="breadcrumb small">
+    <li class="breadcrumb-item"><a href="{{ url_for('main.index') }}">首页</a></li>
+    <li class="breadcrumb-item"><a href="{{ url_for('alerts.index') }}">预警管理</a></li>
+    <li class="breadcrumb-item active" aria-current="page">预警 #{{ alert.id }}</li>
+  </ol>
+</nav>
+
+<!-- 标题 -->
+<div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+  <div class="bg-{{ level_colors.get(alert.level, 'secondary') }}-subtle
+              text-{{ level_colors.get(alert.level, 'secondary') }}-emphasis rounded-3 p-2">
+    <i class="bi {{ type_icons.get(alert.alert_type, 'bi-bell') }} fs-4"></i>
+  </div>
+  <div class="flex-grow-1">
+    <h4 class="mb-0">
+      {{ alert.type_label }}
+      <span class="badge bg-{{ level_colors.get(alert.level, 'secondary') }} align-middle ms-1">
+        {{ alert.level_label }}
+      </span>
+    </h4>
+    <div class="text-muted small">
+      预警编号 #{{ alert.id }} · 产生于 {{ alert.created_at.strftime('%Y-%m-%d %H:%M:%S') }}
+    </div>
+  </div>
+  <span class="badge fs-6 bg-{{ status_colors.get(alert.status, 'secondary') }}-subtle
+               text-{{ status_colors.get(alert.status, 'secondary') }}-emphasis">
+    {{ alert.status_label }}
+  </span>
+</div>
+
+<div class="row g-3">
+  <!-- 左栏：预警内容 + 关联对象 -->
+  <div class="col-12 col-lg-8">
+    <div class="card border-0 shadow-sm mb-3">
+      <div class="card-header bg-white fw-semibold">
+        <i class="bi bi-chat-square-text me-1"></i>预警内容
+      </div>
+      <div class="card-body">
+        <p class="fs-5 mb-0">{{ alert.message }}</p>
+      </div>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+      <div class="card-header bg-white fw-semibold d-flex justify-content-between align-items-center">
+        <span><i class="bi bi-link-45deg me-1"></i>关联对象</span>
+        {% if target_url %}
+        <a class="btn btn-sm btn-outline-primary" href="{{ target_url }}">
+          查看详情 <i class="bi bi-arrow-up-right-square ms-1"></i>
+        </a>
+        {% endif %}
+      </div>
+      <div class="card-body">
+        {% if not target %}
+        <p class="text-muted mb-0">关联对象已不存在（可能已被删除）。</p>
+
+        {% elif alert.target_type == 'reagent' %}
+        <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+          <span class="badge bg-success-subtle text-success-emphasis">试剂</span>
+          <span class="fs-5 fw-semibold">{{ target.name }}</span>
+          {% if target.spec %}<span class="text-muted">{{ target.spec }}</span>{% endif %}
+          {% set hz = hazard_colors.get(target.hazard_level, 'secondary') %}
+          <span class="badge bg-{{ hz }}-subtle text-{{ hz }}-emphasis">
+            {{ target.hazard_label }}
+          </span>
+        </div>
+        <div class="row g-3 small">
+          <div class="col-6 col-md-3">
+            <div class="text-muted">当前库存</div>
+            <div class="fw-semibold {{ 'text-danger' if target.is_low_stock }}">
+              {{ '%g' | format(target.quantity) }}{{ target.unit }}
+              {% if target.is_low_stock %}<i class="bi bi-arrow-down-circle ms-1"></i>{% endif %}
+            </div>
+          </div>
+          <div class="col-6 col-md-3">
+            <div class="text-muted">库存阈值</div>
+            <div class="fw-semibold">{{ '%g' | format(target.low_threshold) }}{{ target.unit }}</div>
+          </div>
+          <div class="col-6 col-md-3">
+            <div class="text-muted">存放位置</div>
+            <div class="fw-semibold">{{ target.location_label }}</div>
+          </div>
+          <div class="col-6 col-md-3">
+            <div class="text-muted">有效期至</div>
+            <div class="fw-semibold">
+              {{ target.expiry_date.strftime('%Y-%m-%d') if target.expiry_date else '长期' }}
+              {% if target.days_to_expiry is not none and target.days_to_expiry < 0 %}
+              <span class="text-danger small">（已过期 {{ -target.days_to_expiry }} 天）</span>
+              {% elif target.days_to_expiry is not none and target.days_to_expiry <= config.EXPIRY_WARN_DAYS %}
+              <span class="text-warning small">（剩 {{ target.days_to_expiry }} 天）</span>
+              {% endif %}
+            </div>
+          </div>
+          <div class="col-6 col-md-3">
+            <div class="text-muted">台账状态</div>
+            <div class="fw-semibold">{{ target.status_label }}</div>
+          </div>
+        </div>
+
+        {% elif alert.target_type == 'door' %}
+        <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+          <span class="badge bg-info-subtle text-info-emphasis">柜门</span>
+          <span class="fs-5 fw-semibold">{{ target.display_name }}</span>
+        </div>
+        <div class="row g-3 small">
+          <div class="col-6 col-md-3">
+            <div class="text-muted">所属设备</div>
+            <div class="fw-semibold">{{ target.device.name if target.device else '—' }}</div>
+          </div>
+          <div class="col-6 col-md-3">
+            <div class="text-muted">设备编号</div>
+            <div class="fw-semibold">{{ target.device.device_no if target.device else '—' }}</div>
+          </div>
+          <div class="col-6 col-md-3">
+            <div class="text-muted">锁状态</div>
+            <div class="fw-semibold">{{ target.lock_status_label }}</div>
+          </div>
+        </div>
+
+        {% elif alert.target_type == 'record' %}
+        <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+          <span class="badge bg-warning-subtle text-warning-emphasis">刷卡记录</span>
+          <span class="fs-5 fw-semibold">记录 #{{ target.id }}</span>
+          <span class="badge bg-danger">{{ target.result_label }}</span>
+        </div>
+        <div class="row g-3 small">
+          <div class="col-6 col-md-3">
+            <div class="text-muted">刷卡时间</div>
+            <div class="fw-semibold">{{ target.event_time.strftime('%Y-%m-%d %H:%M:%S') }}</div>
+          </div>
+          <div class="col-6 col-md-3">
+            <div class="text-muted">卡号 UID</div>
+            <div class="fw-semibold font-monospace">{{ target.card_uid or '—' }}</div>
+          </div>
+          <div class="col-6 col-md-3">
+            <div class="text-muted">柜门</div>
+            <div class="fw-semibold">{{ target.door.display_name if target.door else '—' }}</div>
+          </div>
+          <div class="col-6 col-md-3">
+            <div class="text-muted">来源</div>
+            <div class="fw-semibold">{{ target.source_label }}</div>
+          </div>
+          <div class="col-12">
+            <div class="text-muted">拒绝原因</div>
+            <div class="fw-semibold text-danger">{{ target.deny_reason or '—' }}</div>
+          </div>
+        </div>
+
+        {% elif alert.target_type == 'device' %}
+        <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+          <span class="badge bg-secondary-subtle text-secondary-emphasis">终端设备</span>
+          <span class="fs-5 fw-semibold">{{ target.name }}</span>
+          <span class="text-muted font-monospace">{{ target.device_no }}</span>
+        </div>
+        <div class="row g-3 small">
+          <div class="col-6 col-md-4">
+            <div class="text-muted">安装位置</div>
+            <div class="fw-semibold">{{ target.location or '—' }}</div>
+          </div>
+          <div class="col-6 col-md-4">
+            <div class="text-muted">在线状态</div>
+            <div class="fw-semibold">{{ target.status_label }}</div>
+          </div>
+          <div class="col-6 col-md-4">
+            <div class="text-muted">最近心跳</div>
+            <div class="fw-semibold">
+              {{ target.last_heartbeat.strftime('%Y-%m-%d %H:%M') if target.last_heartbeat else '—' }}
+            </div>
+          </div>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- 右栏：状态与处置 -->
+  <div class="col-12 col-lg-4">
+    <div class="card border-0 shadow-sm mb-3">
+      <div class="card-header bg-white fw-semibold">
+        <i class="bi bi-info-square me-1"></i>处置状态
+      </div>
+      <div class="card-body small">
+        <dl class="row mb-0">
+          <dt class="col-5 text-muted fw-normal">当前状态</dt>
+          <dd class="col-7 fw-semibold">{{ alert.status_label }}</dd>
+          <dt class="col-5 text-muted fw-normal">产生时间</dt>
+          <dd class="col-7">{{ alert.created_at.strftime('%Y-%m-%d %H:%M') }}</dd>
+          <dt class="col-5 text-muted fw-normal">处理人</dt>
+          <dd class="col-7">{{ alert.handler.real_name if alert.handler else '—' }}</dd>
+          <dt class="col-5 text-muted fw-normal">处理时间</dt>
+          <dd class="col-7">{{ alert.handled_at.strftime('%Y-%m-%d %H:%M') if alert.handled_at else '—' }}</dd>
+          <dt class="col-5 text-muted fw-normal">处理说明</dt>
+          <dd class="col-7">{{ alert.note or '—' }}</dd>
+        </dl>
+      </div>
+    </div>
+
+    {% if alert.status == AlertStatus.PENDING %}
+    <div class="card border-0 shadow-sm mb-3">
+      <div class="card-header bg-white fw-semibold">
+        <i class="bi bi-check2-square me-1"></i>处理该预警
+      </div>
+      <div class="card-body">
+        <form method="post" action="{{ url_for('alerts.handle', alert_id=alert.id) }}">
+          <label class="form-label small text-muted" for="note">处理说明（可选）</label>
+          <textarea class="form-control mb-3" id="note" name="note" rows="3"
+                    maxlength="256" placeholder="如：已补充库存 / 已通知责任人 / 误报"></textarea>
+          <div class="d-grid gap-2">
+            {% for value, label in handle_choices %}
+            <button class="btn {{ 'btn-success' if value == AlertStatus.HANDLED else 'btn-outline-secondary' }}"
+                    type="submit" name="status" value="{{ value }}">
+              <i class="bi {{ 'bi-check2-circle' if value == AlertStatus.HANDLED else 'bi-slash-circle' }} me-1"></i>{{ label }}
+            </button>
+            {% endfor %}
+          </div>
+        </form>
+      </div>
+    </div>
+    {% endif %}
+
+    <div class="card border-0 shadow-sm">
+      <div class="card-header bg-white fw-semibold">
+        <i class="bi bi-lightbulb me-1"></i>处置提示
+      </div>
+      <div class="card-body small text-muted">
+        {% if alert.alert_type == AlertType.LOW_STOCK %}
+        补充试剂库存后，本预警需手工标记为「已处理」；库存未补充前巡检不会再重复生成。
+        {% elif alert.alert_type == AlertType.EXPIRING %}
+        尽快安排使用或更换，过期后系统将自动锁定该试剂，禁止出库。
+        {% elif alert.alert_type == AlertType.EXPIRED %}
+        该试剂已过期锁定，禁止出库。请移出柜体并登记报废，完成后标记「已处理」。
+        {% elif alert.alert_type == AlertType.ABNORMAL_DOOR %}
+        核实是否为本人操作；若为陌生卡片，建议立即挂失相关卡并调阅现场视频。
+        {% elif alert.alert_type == AlertType.ENV %}
+        检查空调、除湿或通风设备；温湿度恢复正常后可标记「已处理」。
+        {% else %}
+        请核实预警内容后进行处理或忽略，操作将记录到操作日志。
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
