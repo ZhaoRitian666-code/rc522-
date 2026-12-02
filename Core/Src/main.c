@@ -28,6 +28,9 @@
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
 #include "OLED.h"
+#include "i2c.h"
+#include "sht30.h"
+#include "pca9555_port.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -48,6 +51,11 @@
 
 // 读取锁状态（1=开锁/断开，0=上锁/闭合）
 #define IS_LOCK_CLOSED()  (HAL_GPIO_ReadPin(LOCK_FEEDBACK_PORT, LOCK_FEEDBACK_PIN) == GPIO_PIN_RESET)
+
+/* PCA9555 LED 测试：
+   1 = P0.0~P0.7 设为输出，做二进制计数（低电平点亮）
+   0 = P0/P1 全部输入，串口打印输入口数值 */
+#define ENABLE_PCA_LED_TEST   1
 /* USER CODE END PD */
 
 /* Private macro -------------------------------------------------------------*/
@@ -59,6 +67,8 @@
 
 /* USER CODE BEGIN PV */
 uint8_t Usart_Flag;
+SHT30_HandleTypeDef sht30;              /* SHT30 句柄 */
+PCA9555_PortTypeDef pca9555;            /* PCA9555 句柄 */
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
@@ -187,7 +197,41 @@ int main(void)
   MX_USART3_UART_Init();
   MX_SPI2_Init();
   /* USER CODE BEGIN 2 */
-	
+
+  /* I2C1：PB6/PB7，100 kHz，总线上挂 SHT30 与 PCA9555 */
+  MX_I2C1_Init();
+  SHT30_Init(&sht30, &hi2c1, SHT30_ADDR_GND);
+  printf("SHT30 probe: %s\r\n", SHT30_StatusString(SHT30_Probe(&sht30)));
+  SHT30_SoftReset(&sht30);
+
+  /* PCA9555：地址 0x20，16 个引脚先全部设为输入，避免上电时误驱动外部电路 */
+  if (PCA_PortInit(&pca9555, &hi2c1, PCA9555_ADD_20) == HAL_OK)
+  {
+    printf("PCA9555 probe: OK\r\n");
+#if ENABLE_PCA_LED_TEST
+    /* 方向寄存器：0=输出，1=输入。0xFF00 = P0 低 8 位输出，P1 高 8 位输入。
+       输出先写全 1，LED 全灭（低电平点亮）。 */
+    if ((PCA_PortSetDirection(&pca9555, 0xFF00U) != HAL_OK) ||
+        (PCA_PortWriteAll(&pca9555, 0xFFFFU) != HAL_OK))
+    {
+      printf("PCA9555 LED config: FAIL\r\n");
+    }
+    else
+    {
+      printf("PCA9555 LED test: P0.0-P0.7\r\n");
+    }
+#else
+    if (PCA_PortAllInputs(&pca9555) != HAL_OK)
+    {
+      printf("PCA9555 config: FAIL\r\n");
+    }
+#endif
+  }
+  else
+  {
+    printf("PCA9555 probe: FAIL\r\n");
+  }
+
   OLED_Init();                                    // 初始化 OLED
   OLED_ShowString(1, 2, "RFID Door Lock");        // 第1行固定标题
   OLED_ShowString(2, 1, "Please Scan Card");      // 第2行固定提示
@@ -210,6 +254,70 @@ printf("RC522 Version: 0x%02X\r\n", version);
   while (1)
 {
     uint8_t card_id[4];
+
+    /* ---------------- SHT30 单模块测试（非阻塞） ----------------
+       每轮 Poll 一次，返回 OK 时温度湿度已通过 CRC 校验。
+       每 2 秒发起一次单次测量，不占用总线常驻。 */
+    if (SHT30_Poll(&sht30) == SHT30_OK)
+    {
+        int32_t t100 = (int32_t)(sht30.temperature * 100.0f +
+                                 (sht30.temperature >= 0.0f ? 0.5f : -0.5f));
+        int32_t h100 = (int32_t)(sht30.humidity * 100.0f + 0.5f);
+        int32_t ta   = (t100 < 0) ? -t100 : t100;
+
+        printf("SHT30: %s%d.%02d C, %d.%02d %%RH\r\n",
+               (t100 < 0) ? "-" : "",
+               (int)(ta / 100), (int)(ta % 100),
+               (int)(h100 / 100), (int)(h100 % 100));
+    }
+    {
+        static uint32_t sht_tick = 0;
+        if ((HAL_GetTick() - sht_tick) >= 2000U)
+        {
+            sht_tick = HAL_GetTick();
+            (void)SHT30_StartMeasurement(&sht30);
+        }
+    }
+
+#if ENABLE_PCA_LED_TEST
+    /* ---------------- PCA9555 LED 测试 ----------------
+       P0.0~P0.7 每 120 ms 递增一次二进制数，低电平点亮。
+       P0.0 是最低位；bit=0 亮，bit=1 灭。 */
+    {
+        static uint32_t led_tick = 0;
+        static uint8_t  led_count = 0;
+
+        if ((HAL_GetTick() - led_tick) >= 120U)
+        {
+            led_tick = HAL_GetTick();
+            if (pca9555.ready)
+            {
+                (void)PCA_PortWriteAll(&pca9555,
+                                       (uint16_t)(0xFF00U | (uint16_t)(uint8_t)(~led_count)));
+            }
+            led_count++;
+        }
+    }
+#else
+    /* ---------------- PCA9555 输入测试（与 SHT30 交替访问） ----------------
+       16 个引脚全部为输入；读回值 bit0~7 = Port0，bit8~15 = Port1。 */
+    {
+        static uint32_t pca_tick = 0;
+        if ((HAL_GetTick() - pca_tick) >= 1500U)
+        {
+            uint16_t inputs = 0;
+            pca_tick = HAL_GetTick();
+            if (pca9555.ready && (PCA_PortReadAll(&pca9555, &inputs) == HAL_OK))
+            {
+                printf("PCA9555 IN: 0x%04X\r\n", inputs);
+            }
+            else
+            {
+                printf("PCA9555 IN: read fail\r\n");
+            }
+        }
+    }
+#endif
 
     /* 处理 ESP32 远程开门指令（USART3 中断解析置位标志） */
     if (remote_open_flag) {
